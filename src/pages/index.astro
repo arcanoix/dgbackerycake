@@ -2,6 +2,9 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
+import HeroFase1 from '../components/HeroFase1.astro';
+import { HERO_FASE1 } from '../data/flags';
+import { tortaPreload } from '../data/hero-assets';
 import Footer from '../components/Footer.astro';
 import ProductCard from '../components/ProductCard.astro';
 import TestimonialCard from '../components/TestimonialCard.astro';
@@ -16,12 +19,22 @@ import WhatsAppLink from '../components/WhatsAppLink.astro';
 	<Fragment slot="head">
 		<script type="application/ld+json" set:html={JSON.stringify(bakeryJsonLd())} />
 		<script type="application/ld+json" set:html={JSON.stringify(websiteJsonLd())} />
+		{HERO_FASE1 && (
+			<link
+				rel="preload"
+				as="image"
+				type="image/avif"
+				fetchpriority="high"
+				imagesrcset={tortaPreload.srcset}
+				imagesizes={tortaPreload.sizes}
+				media="(min-width: 1024px)"
+			/>
+		)}
 	</Fragment>
 	<Header />
 	
-	<main>
-		<!-- Hero Section: The First Impression -->
-		<Hero />
+	<main class={HERO_FASE1 ? 'home-main' : undefined}>
+		{HERO_FASE1 ? <HeroFase1 /> : <Hero />}
 		
 		<!-- Editorial Features: Why Choose Us -->
 		<section class="editorial-spacing bg-[#f5edde] relative">

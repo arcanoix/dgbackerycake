@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import WhatsAppLink from './WhatsAppLink.astro';
+import manifest from '../data/hero-assets.json';
+import { rejectAiPricedImage } from '../lib/ai-hero-guard.mjs';
 
 interface Props {
   title: string;
@@ -11,6 +13,7 @@ interface Props {
 }
 
 const { title, description, image, category, price } = Astro.props;
+rejectAiPricedImage(image, price, manifest);
 ---
 
 <div class="group relative bg-white/40 backdrop-blur-sm rounded-3xl overflow-hidden transition-transform duration-700 hover:shadow-2xl hover:-translate-y-2 border border-white/40">

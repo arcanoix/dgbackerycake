@@ -36,6 +36,10 @@ self.addEventListener('fetch', (event) => {
 	if (url.origin !== self.location.origin) return;
 	if (url.pathname.startsWith('/~partytown/')) return;
 	if (url.pathname === '/sw.js') return;
+	/* Secuencias y video de escenas futuras: no se guardan enteros.
+	   Una respuesta 206 (Range) tampoco entra al caché. */
+	if (url.pathname.startsWith('/seq/') || url.pathname.startsWith('/video/')) return;
+	if (request.headers.has('range')) return;
 
 	const accept = request.headers.get('accept') || '';
 	const isHTML = request.mode === 'navigate' || accept.includes('text/html');
