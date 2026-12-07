@@ -9,9 +9,15 @@ import sitemap from '@astrojs/sitemap';
 // https://astro.build/config
 export default defineConfig({
     site: 'https://www.dgbakerycake.com',
+    trailingSlash: 'always',
     integrations: [
         mdx(), 
-        sitemap(),
+        sitemap({
+            serialize(item) {
+                item.lastmod = '2026-12-07';
+                return item;
+            },
+        }),
         tailwind({
             applyBaseStyles: false,
         }),

@@ -1,0 +1,58 @@
+{
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/sitemap.xml",
+      "destination": "/sitemap-index.xml",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), browsing-topics=()"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "Cross-Origin-Resource-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        },
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'sha256-+aCxuBOxqQzq3eodFUBO4FcMX2ufGiG/LahGGIT2jbs=' 'sha256-/JmZaZofs3lzqWmEZTtGWLBxek685BbRIah9vZsSN9Q=' 'sha256-0Kgbn7oQ2QgY54x+oPLi3FPUya/yHmnSSmueFoZXCLs=' 'sha256-3Lpou2McfT6eq7HxOJNg9w106DOi09NqFRm1V7RkzQI=' 'sha256-8pe4Oa3mNxE9UUlfDKd4iBed9hX8mdG/Oh5yGaIs3zw=' 'sha256-Afwpe/i5qUlDTDT7JyyOfpgITgGtVd+XrEv8nVh1JP4=' 'sha256-TSy1bulutuVHlpJgC7o3cEiz5K4BIuA/DOmXWdZ1iy8=' 'sha256-TjxohmpzNCR1Kp3G06vg0cscMlcoVg7+DM9FPre9NXE=' 'sha256-ohK4/00vAODZXeHVP8upq78MBmU2psbU/K8hoNmd/Ws=' 'sha256-vTA9kicm5ZnJybiGM7lNu1ZzEAKQw/rYE5dqZfvitMM=' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'sha256-I7tIny280hYN4QbFRixGcXY50Fs7WqLqfupPZ5zZzrA=' 'sha256-ci4CrX64lIrQ+dP7t3fuuPqgYoO3yfd9+Yg3cRz5SYo=' 'sha256-uXQvSTzABaN8+49pWDUFhtJQX1K1WXI2DWEd3B0eeEo=' 'sha256-xFCXtJ1cZkuhWysxVnvaB/bK9h+SjhGTR9erN5i564U='; style-src-attr 'unsafe-inline'; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests"
+        }
+      ]
+    }
+  ]
+}

@@ -1,13 +1,20 @@
 ---
+import WhatsAppLink from './WhatsAppLink.astro';
+
 const currentPath = Astro.url.pathname;
 
 const navLinks = [
-	{ href: "/", label: "Inicio" },
-	{ href: "/productos", label: "Productos" },
-	{ href: "/galeria", label: "Galería" },
-	{ href: "/nosotros", label: "Nosotros" },
-	{ href: "/contacto", label: "Contacto" },
+	{ href: '/', label: 'Inicio' },
+	{ href: '/productos/', label: 'Productos' },
+	{ href: '/galeria/', label: 'Galería' },
+	{ href: '/nosotros/', label: 'Nosotros' },
+	{ href: '/contacto/', label: 'Contacto' },
 ];
+
+function isActive(href: string) {
+	if (href === '/') return currentPath === '/';
+	return currentPath === href || currentPath.startsWith(href);
+}
 ---
 
 <header
@@ -15,8 +22,7 @@ const navLinks = [
 >
 	<div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
 		<div class="flex items-center justify-between h-20 lg:h-24">
-			<!-- Logo -->
-			<a href="/" class="flex items-center group">
+			<a href="/" class="flex items-center group py-2">
 				<span
 					class="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[#1e1b13]"
 				>
@@ -24,24 +30,24 @@ const navLinks = [
 				</span>
 			</a>
 
-			<!-- Desktop Navigation -->
-			<nav class="hidden lg:flex items-center gap-10">
+			<nav class="hidden lg:flex items-center gap-2" aria-label="Principal">
 				{
 					navLinks.map((link) => (
 						<a
 							href={link.href}
-							class={`relative font-medium text-sm tracking-wide transition-colors duration-300 group ${
-								currentPath === link.href
-									? "text-[#ff6666]"
-									: "text-[#50453b] hover:text-[#1e1b13]"
+							aria-current={isActive(link.href) ? 'page' : undefined}
+							class={`relative font-medium text-sm tracking-wide transition-colors duration-300 group px-3 py-3 ${
+								isActive(link.href)
+									? 'text-[#b42318]'
+									: 'text-[#50453b] hover:text-[#1e1b13]'
 							}`}
 						>
 							{link.label}
 							<span
-								class={`absolute -bottom-1 left-0 h-[2px] bg-[#ff6666] transition-[width] duration-300 ${
-									currentPath === link.href
-										? "w-full"
-										: "w-0 group-hover:w-full"
+								class={`absolute bottom-2 left-3 right-3 h-[2px] bg-[#ff6666] transition-[opacity] duration-300 ${
+									isActive(link.href)
+										? 'opacity-100'
+										: 'opacity-0 group-hover:opacity-100'
 								}`}
 							/>
 						</a>
@@ -49,13 +55,10 @@ const navLinks = [
 				}
 			</nav>
 
-			<!-- CTA Button -->
 			<div class="hidden lg:block">
-				<a
-					href="https://wa.me/584128477968"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#ff6666] rounded-xl transition-colors duration-300 hover:bg-[#e05555] hover:shadow-lg hover:-translate-y-0.5"
+				<WhatsAppLink
+					location="header"
+					class="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-[#1e1b13] bg-[#ff6666] rounded-xl transition-colors duration-300 hover:bg-[#e05555] hover:shadow-lg hover:-translate-y-0.5"
 				>
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
@@ -70,31 +73,25 @@ const navLinks = [
 						></path>
 					</svg>
 					Hacer Pedido
-				</a>
+				</WhatsAppLink>
 			</div>
 
-			<!-- Mobile Menu Button -->
 			<button
-				class="lg:hidden p-2 -mr-2"
-				aria-label="Toggle menu"
+				class="lg:hidden min-w-11 min-h-11 flex items-center justify-center -mr-2"
+				aria-label="Abrir menú"
+				aria-controls="mobile-menu"
 				id="mobile-menu-toggle"
 				aria-expanded="false"
 			>
 				<div class="w-6 h-5 flex flex-col justify-between">
-					<span
-						class="w-full h-0.5 bg-[#1e1b13] transition-transform opacity-100 origin-left"
-					></span>
-					<span class="w-full h-0.5 bg-[#1e1b13] transition-transform opacity-100"
-					></span>
-					<span
-						class="w-full h-0.5 bg-[#1e1b13] transition-transform opacity-100 origin-left"
-					></span>
+					<span class="menu-bar w-full h-0.5 bg-[#1e1b13] origin-left"></span>
+					<span class="menu-bar w-full h-0.5 bg-[#1e1b13]"></span>
+					<span class="menu-bar w-full h-0.5 bg-[#1e1b13] origin-left"></span>
 				</div>
 			</button>
 		</div>
 	</div>
 
-	<!-- Mobile Menu -->
 	<div
 		class="lg:hidden hidden absolute top-full left-0 right-0 bg-[#fff8ef] border-b border-[#d4c4b7]/30 shadow-lg"
 		id="mobile-menu"
@@ -104,10 +101,10 @@ const navLinks = [
 				navLinks.map((link) => (
 					<a
 						href={link.href}
-						class={`block px-4 py-3 rounded-xl font-medium transition-colors ${
-							currentPath === link.href
-								? "bg-[#ffc8c5]/30 text-[#ff6666]"
-								: "text-[#50453b] hover:bg-[#f5edde]"
+						class={`block px-4 py-3 rounded-xl font-medium transition-colors min-h-11 ${
+							isActive(link.href)
+								? 'bg-[#ffc8c5]/40 text-[#b42318]'
+								: 'text-[#50453b] hover:bg-[#f5edde]'
 						}`}
 					>
 						{link.label}
@@ -115,11 +112,9 @@ const navLinks = [
 				))
 			}
 			<div class="pt-4 mt-4 border-t border-[#d4c4b7]/30">
-				<a
-					href="https://wa.me/584128477968"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="flex items-center justify-center gap-2 w-full px-4 py-3 text-white font-semibold bg-[#ff6666] rounded-xl"
+				<WhatsAppLink
+					location="header_movil"
+					class="flex items-center justify-center gap-2 w-full px-4 py-3 text-[#1e1b13] font-semibold bg-[#ff6666] rounded-xl min-h-11"
 				>
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
@@ -134,36 +129,38 @@ const navLinks = [
 						></path>
 					</svg>
 					Hacer Pedido
-				</a>
+				</WhatsAppLink>
 			</div>
 		</div>
 	</div>
 </header>
 
+<style>
+	.menu-bar {
+		transition: transform 0.2s ease, opacity 0.2s ease;
+	}
+	.menu-open .menu-bar:nth-child(1) {
+		transform: rotate(45deg) translateY(3px);
+	}
+	.menu-open .menu-bar:nth-child(2) {
+		opacity: 0;
+	}
+	.menu-open .menu-bar:nth-child(3) {
+		transform: rotate(-45deg) translateY(-3px);
+	}
+</style>
+
 <script>
-	const toggle = document.getElementById("mobile-menu-toggle");
-	const menu = document.getElementById("mobile-menu");
-	const spans = toggle?.querySelectorAll("span");
+	const toggle = document.getElementById('mobile-menu-toggle');
+	const menu = document.getElementById('mobile-menu');
 
-	if (toggle && menu && spans) {
-		toggle.addEventListener("click", () => {
-			const isOpen = menu.classList.contains("hidden");
-
-			if (isOpen) {
-				menu.classList.remove("hidden");
-				toggle.setAttribute("aria-expanded", "true");
-				// Animate to X
-				spans[0].style.transform = "rotate(45deg) translateY(3px)";
-				spans[1].style.opacity = "0";
-				spans[2].style.transform = "rotate(-45deg) translateY(-3px)";
-			} else {
-				menu.classList.add("hidden");
-				toggle.setAttribute("aria-expanded", "false");
-				// Reset animation
-				spans[0].style.transform = "";
-				spans[1].style.opacity = "";
-				spans[2].style.transform = "";
-			}
+	if (toggle && menu) {
+		toggle.addEventListener('click', () => {
+			const isOpen = menu.classList.contains('hidden');
+			menu.classList.toggle('hidden', !isOpen);
+			toggle.classList.toggle('menu-open', isOpen);
+			toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+			toggle.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú');
 		});
 	}
 </script>
