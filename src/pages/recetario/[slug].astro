@@ -1,0 +1,229 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import WhatsAppFloat from '../../components/WhatsAppFloat.astro';
+import WhatsAppLink from '../../components/WhatsAppLink.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+import RecipeOrder from '../../components/RecipeOrder.astro';
+import { getPublishedRecipes, getRecipePaths, categoryLabel, difficultyLabel, formatMinutes, ingredientLine, recipePath, totalMinutes } from '../../lib/recipes';
+import { recipeJsonLd } from '../../lib/recipeJsonLd';
+
+export async function getStaticPaths() {
+	const recipes = await getRecipePaths();
+	return recipes.map((recipe) => ({
+		params: { slug: recipe.id },
+	}));
+}
+
+const { slug } = Astro.params;
+const recipe = (await getRecipePaths()).find((item) => item.id === slug);
+if (!recipe) {
+	throw new Error(`Receta no encontrada: ${slug}`);
+}
+const { Content } = await render(recipe);
+const data = recipe.data;
+const pagePath = recipePath(recipe);
+const canonical = new URL(pagePath, Astro.site).href;
+const others = (await getPublishedRecipes()).filter((item) => item.id !== recipe.id).slice(0, 3);
+
+let ogImage = '/og-image.jpg';
+if (data.heroImage) {
+	const rendered = await getImage({ src: data.heroImage, width: 1200, height: 630, format: 'jpg' });
+	ogImage = rendered.src;
+}
+const imageUrl = new URL(ogImage, Astro.site).href;
+const jsonLd = recipeJsonLd(recipe, canonical, [imageUrl]);
+const crumbs = {
+	'@context': 'https://schema.org',
+	'@type': 'BreadcrumbList',
+	itemListElement: [
+		{ '@type': 'ListItem', position: 1, name: 'Inicio', item: new URL('/', Astro.site).href },
+		{ '@type': 'ListItem', position: 2, name: 'Recetario', item: new URL('/recetario/', Astro.site).href },
+		{ '@type': 'ListItem', position: 3, name: categoryLabel(data.category), item: new URL(`/recetario/categoria/${data.category}/`, Astro.site).href },
+		{ '@type': 'ListItem', position: 4, name: data.title, item: canonical },
+	],
+};
+---
+
+<Layout
+	title={`${data.title} - Recetario - DGBACKERY&CAKE`}
+	description={data.description}
+	image={ogImage}
+	type="article"
+>
+	<Fragment slot="head">
+		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+		<script type="application/ld+json" set:html={JSON.stringify(crumbs)} />
+		<meta property="article:published_time" content={data.pubDate.toISOString()} />
+	</Fragment>
+	<Header />
+	<main class="bg-[#fff8ef] pt-28 lg:pt-32 pb-28">
+		<article class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+			<nav class="text-sm text-[#50453b] mb-6" aria-label="Miga de pan">
+				<a href="/" class="underline underline-offset-2">Inicio</a>
+				<span aria-hidden="true"> / </span>
+				<a href="/recetario/" class="underline underline-offset-2">Recetario</a>
+				<span aria-hidden="true"> / </span>
+				<a href={`/recetario/categoria/${data.category}/`} class="underline underline-offset-2">{categoryLabel(data.category)}</a>
+				<span aria-hidden="true"> / </span>
+				<span>{data.title}</span>
+			</nav>
+
+			<p class="category-label text-[#b42318] mb-3">
+				{categoryLabel(data.category)}
+				{data.featured ? ' · Receta de la semana' : ''}
+				{' · '}
+				{data.pubDate.toLocaleDateString('es-VE', { day: 'numeric', month: 'long', year: 'numeric' })}
+			</p>
+			<h1 class="font-serif text-4xl sm:text-5xl text-[#1e1b13] max-w-3xl mb-4">{data.title}</h1>
+			<p class="text-lg text-[#50453b] max-w-2xl mb-6">{data.description}</p>
+			<div class="flex flex-wrap gap-3 mb-8 no-print">
+				<a href="#ingredientes" class="inline-flex items-center min-h-11 px-4 rounded-full border border-[#1e1b13] font-semibold">Ir a ingredientes</a>
+				<button type="button" id="print-recipe" class="inline-flex items-center min-h-11 px-4 rounded-full border border-[#e9ddd0] font-semibold">Imprimir</button>
+				<button type="button" id="share-recipe" class="inline-flex items-center min-h-11 px-4 rounded-full border border-[#e9ddd0] font-semibold">Compartir</button>
+			</div>
+
+			<div class="aspect-[16/9] bg-[#f5edde] rounded-3xl overflow-hidden mb-8">
+				{data.heroImage ? (
+					<Image src={data.heroImage} alt={data.heroImageAlt} width={1200} height={675} loading="eager" fetchpriority="high" class="w-full h-full object-cover" />
+				) : (
+					<div class="w-full h-full flex items-center justify-center text-[#b42318] font-semibold px-6 text-center">[Foto pendiente de la clienta]</div>
+				)}
+			</div>
+
+			<dl class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-12">
+				<div class="bg-white rounded-2xl p-4 border border-[#e9ddd0]">
+					<dt class="text-xs uppercase tracking-wider text-[#5c5148]">Preparación</dt>
+					<dd class="font-serif text-xl text-[#1e1b13]">{formatMinutes(data.prepTime)}</dd>
+				</div>
+				<div class="bg-white rounded-2xl p-4 border border-[#e9ddd0]">
+					<dt class="text-xs uppercase tracking-wider text-[#5c5148]">Cocción</dt>
+					<dd class="font-serif text-xl text-[#1e1b13]">{formatMinutes(data.cookTime)}</dd>
+				</div>
+				<div class="bg-white rounded-2xl p-4 border border-[#e9ddd0]">
+					<dt class="text-xs uppercase tracking-wider text-[#5c5148]">Total</dt>
+					<dd class="font-serif text-xl text-[#1e1b13]">{formatMinutes(totalMinutes(data))}</dd>
+				</div>
+				<div class="bg-white rounded-2xl p-4 border border-[#e9ddd0]">
+					<dt class="text-xs uppercase tracking-wider text-[#5c5148]">Porciones</dt>
+					<dd class="font-serif text-xl text-[#1e1b13]">{data.servingsLabel || (data.servings ? String(data.servings) : '—')}</dd>
+				</div>
+				<div class="bg-white rounded-2xl p-4 border border-[#e9ddd0] col-span-2 lg:col-span-1">
+					<dt class="text-xs uppercase tracking-wider text-[#5c5148]">Dificultad</dt>
+					<dd class="font-serif text-xl text-[#1e1b13]">{difficultyLabel(data.difficulty)}</dd>
+				</div>
+			</dl>
+
+			<div class="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-10 items-start">
+				<div class="space-y-12 min-w-0">
+					<div class="prose-recipe text-[#50453b] text-lg leading-relaxed max-w-prose">
+						<Content />
+					</div>
+
+					<section id="ingredientes">
+						<h2 class="font-serif text-3xl text-[#1e1b13] mb-6">Ingredientes</h2>
+						{data.ingredients.length === 0 && <p class="text-[#50453b]">[Receta de la cliente]</p>}
+						{data.ingredients.map((group) => (
+							<div class="mb-6">
+								{group.group && <h3 class="font-serif text-xl text-[#1e1b13] mb-3">{group.group}</h3>}
+								<ul class="space-y-2">
+									{group.items.map((item) => (
+										<li>
+											<label class="flex items-start gap-3 min-h-11 text-[#1e1b13]">
+												<input type="checkbox" class="mt-1.5 h-5 w-5 accent-[#b42318]" />
+												<span>{ingredientLine(item)}</span>
+											</label>
+										</li>
+									))}
+								</ul>
+							</div>
+						))}
+					</section>
+
+					<section id="preparacion">
+						<h2 class="font-serif text-3xl text-[#1e1b13] mb-6">Preparación</h2>
+						<ol class="space-y-6">
+							{data.steps.map((step, index) => (
+								<li id={`paso-${index + 1}`} class="flex gap-4">
+									<span class="flex-none w-11 h-11 rounded-full bg-[#ff6666] text-[#1e1b13] font-semibold inline-flex items-center justify-center">{index + 1}</span>
+									<div>
+										{step.title && <h3 class="font-serif text-xl text-[#1e1b13] mb-1">{step.title}</h3>}
+										<p class="text-lg leading-relaxed text-[#1e1b13] max-w-prose">{step.text}</p>
+									</div>
+								</li>
+							))}
+						</ol>
+					</section>
+
+					{data.tips && data.tips.length > 0 && (
+						<section>
+							<h2 class="font-serif text-3xl text-[#1e1b13] mb-4">Consejos de la pastelería</h2>
+							<ul class="space-y-3 text-[#50453b]">
+								{data.tips.map((tip) => <li class="pl-4 border-l-4 border-[#ffcc99]">{tip}</li>)}
+							</ul>
+						</section>
+					)}
+				</div>
+				<div class="hidden lg:block lg:sticky lg:top-28 no-print">
+					<RecipeOrder recipe={recipe} location="receta_producto" />
+				</div>
+			</div>
+
+			{others.length > 0 && (
+				<section class="mt-16">
+					<h2 class="font-serif text-3xl text-[#1e1b13] mb-6">Más recetas</h2>
+					<div class="grid md:grid-cols-3 gap-8">
+						{others.map((item) => <RecipeCard recipe={item} />)}
+					</div>
+				</section>
+			)}
+		</article>
+	</main>
+	<div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#fff8ef]/95 border-t border-[#e9ddd0] p-3 pr-20 flex gap-3 no-print">
+		<a href="#ingredientes" class="inline-flex flex-1 items-center justify-center min-h-11 px-4 rounded-full border border-[#1e1b13] font-semibold bg-white">Ingredientes</a>
+		<WhatsAppLink location="receta_sticky" product={data.relatedProduct || data.title} page={pagePath} extra="Vi la receta en la web y quiero pedirla hecha." class="inline-flex flex-1 items-center justify-center min-h-11 px-4 rounded-full bg-[#075E54] text-white font-semibold text-center">
+			Pídela hecha
+		</WhatsAppLink>
+	</div>
+	<Footer />
+	<WhatsAppFloat />
+</Layout>
+
+<style>
+	@media print {
+		:global(header),
+		:global(footer),
+		:global(.whatsapp-float),
+		.no-print {
+			display: none !important;
+		}
+	}
+</style>
+
+<script>
+	const printButton = document.getElementById('print-recipe');
+	printButton?.addEventListener('click', () => window.print());
+
+	const shareButton = document.getElementById('share-recipe');
+	shareButton?.addEventListener('click', async () => {
+		const url = window.location.href;
+		const title = document.title;
+		if (navigator.share) {
+			try {
+				await navigator.share({ title, url });
+				return;
+			} catch {
+				/* el visitante canceló */
+			}
+		}
+		try {
+			await navigator.clipboard.writeText(url);
+			shareButton.textContent = 'Enlace copiado';
+		} catch {
+			shareButton.textContent = 'Copia la URL del navegador';
+		}
+	});
+</script>

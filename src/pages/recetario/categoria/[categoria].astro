@@ -1,0 +1,74 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import WhatsAppFloat from '../../../components/WhatsAppFloat.astro';
+import RecipeCard from '../../../components/RecipeCard.astro';
+import ChipScroller from '../../../components/ChipScroller.astro';
+import { CATEGORIES, categoryLabel, getPublishedRecipes } from '../../../lib/recipes';
+
+export async function getStaticPaths() {
+	return CATEGORIES.map((category) => ({
+		params: { categoria: category.id },
+	}));
+}
+
+const { categoria } = Astro.params;
+const label = categoryLabel(String(categoria));
+const recipes = (await getPublishedRecipes()).filter((recipe) => recipe.data.category === categoria);
+const current = String(categoria);
+---
+
+<Layout
+	title={`${label} - Recetario - DGBACKERY&CAKE`}
+	description={`Recetas de ${label.toLowerCase()} de DGBACKERY&CAKE. Una receta nueva cada semana.`}
+>
+	<Header />
+	<main class="bg-[#fff8ef] pt-28 lg:pt-32 pb-24">
+		<div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+			<nav class="text-sm text-[#50453b] mb-6" aria-label="Miga de pan">
+				<a href="/" class="underline underline-offset-2">Inicio</a>
+				<span aria-hidden="true"> / </span>
+				<a href="/recetario/" class="underline underline-offset-2">Recetario</a>
+				<span aria-hidden="true"> / </span>
+				<span>{label}</span>
+			</nav>
+			<p class="category-label text-[#b42318] mb-4">{label}</p>
+			<h1 class="font-serif text-4xl sm:text-5xl text-[#1e1b13] mb-8">Recetas de {label.toLowerCase()}</h1>
+			<nav class="mb-10" aria-label="Categorías del recetario">
+				<ChipScroller>
+				<ul class="flex gap-2 pb-2 w-max min-w-full">
+					<li><a href="/recetario/" class="inline-flex items-center min-h-11 px-4 rounded-full bg-white border border-[#e9ddd0] font-medium whitespace-nowrap">Todas</a></li>
+					{CATEGORIES.map((category) => (
+						<li>
+							<a
+								href={`/recetario/categoria/${category.id}/`}
+								aria-current={category.id === current ? 'page' : undefined}
+								class:list={[
+									'inline-flex items-center min-h-11 px-4 rounded-full font-medium whitespace-nowrap',
+									category.id === current ? 'bg-[#ff6666] text-[#1e1b13]' : 'bg-white border border-[#e9ddd0] text-[#1e1b13]',
+								]}
+							>
+								{category.label}
+							</a>
+						</li>
+					))}
+				</ul>
+				</ChipScroller>
+			</nav>
+			{recipes.length > 0 ? (
+				<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+					{recipes.map((recipe) => <RecipeCard recipe={recipe} />)}
+				</div>
+			) : (
+				<div class="bg-white border border-dashed border-[#b42318] rounded-3xl p-8 lg:p-12">
+					<p class="font-serif text-2xl text-[#1e1b13] mb-3">Todavía no hay recetas de {label.toLowerCase()}</p>
+					<p class="text-[#50453b] mb-6">Cuando la pastelería publique una, va a aparecer en esta página y en el índice.</p>
+					<a href="/recetario/" class="inline-flex items-center justify-center min-h-11 px-6 rounded-full bg-[#1e1b13] text-white font-semibold">Volver al recetario</a>
+				</div>
+			)}
+		</div>
+	</main>
+	<Footer />
+	<WhatsAppFloat />
+</Layout>

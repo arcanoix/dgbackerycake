@@ -1,0 +1,136 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import WhatsAppFloat from '../../components/WhatsAppFloat.astro';
+import WhatsAppLink from '../../components/WhatsAppLink.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+import ChipScroller from '../../components/ChipScroller.astro';
+import { Image } from 'astro:assets';
+import { CATEGORIES, difficultyLabel, formatMinutes, getPublishedRecipes, recipePath, totalMinutes } from '../../lib/recipes';
+
+const recipes = await getPublishedRecipes();
+const featured = recipes.find((recipe) => recipe.data.featured) ?? null;
+
+const itemList = recipes.length
+	? {
+			'@context': 'https://schema.org',
+			'@type': 'ItemList',
+			name: 'Recetario de DGBACKERY&CAKE',
+			itemListElement: recipes.map((recipe, index) => ({
+				'@type': 'ListItem',
+				position: index + 1,
+				url: new URL(recipePath(recipe), Astro.site).href,
+				name: recipe.data.title,
+			})),
+		}
+	: null;
+---
+
+<Layout
+	title="Recetario - DGBACKERY&CAKE"
+	description="Una receta nueva cada semana de DGBACKERY&CAKE, en Valencia. Cocínala en casa o pídela hecha por WhatsApp."
+>
+	{itemList && (
+		<Fragment slot="head">
+			<script type="application/ld+json" set:html={JSON.stringify(itemList)} />
+		</Fragment>
+	)}
+	<Header />
+	<main class="bg-[#fff8ef] pt-28 lg:pt-32 pb-24">
+		<div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+			<p class="category-label text-[#b42318] mb-4">Recetario</p>
+			<h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl text-[#1e1b13] mb-4">Una receta nueva cada semana</h1>
+			<p class="max-w-2xl text-lg text-[#50453b] mb-12">
+				Cada semana publicaremos una receta de la casa. El día lo define la pastelería. Mientras llega la primera, puedes encargar por WhatsApp lo que ya está en el catálogo.
+			</p>
+
+			<section class="mb-14" aria-labelledby="receta-semana">
+				<h2 id="receta-semana" class="font-serif text-3xl text-[#1e1b13] mb-6">Receta de la semana</h2>
+				{featured ? (
+					<article class="grid lg:grid-cols-2 gap-8 bg-white border border-[#e9ddd0] rounded-3xl overflow-hidden">
+						<div class="aspect-[4/3] bg-[#f5edde]">
+							{featured.data.heroImage && (
+								<Image src={featured.data.heroImage} alt={featured.data.heroImageAlt} width={960} height={720} class="w-full h-full object-cover" />
+							)}
+						</div>
+						<div class="p-6 lg:p-10 flex flex-col">
+							<p class="category-label text-[#b42318] mb-3">Receta de la semana · {featured.data.pubDate.toLocaleDateString('es-VE', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+							<h3 class="font-serif text-3xl lg:text-4xl text-[#1e1b13] mb-4">{featured.data.title}</h3>
+							<p class="text-[#50453b] mb-6">{featured.data.description}</p>
+							<ul class="flex flex-wrap gap-2 text-sm text-[#50453b] mb-8">
+								<li class="px-3 py-2 rounded-full bg-[#fff8ef] border border-[#e9ddd0] min-h-11 inline-flex items-center">{formatMinutes(totalMinutes(featured.data))}</li>
+								<li class="px-3 py-2 rounded-full bg-[#fff8ef] border border-[#e9ddd0] min-h-11 inline-flex items-center">{difficultyLabel(featured.data.difficulty)}</li>
+								<li class="px-3 py-2 rounded-full bg-[#fff8ef] border border-[#e9ddd0] min-h-11 inline-flex items-center">{featured.data.servingsLabel || (featured.data.servings ? `${featured.data.servings} porciones` : 'Porciones por confirmar')}</li>
+							</ul>
+							<div class="mt-auto flex flex-col sm:flex-row gap-3">
+								<a href={recipePath(featured)} class="inline-flex items-center justify-center min-h-11 px-6 rounded-full bg-[#1e1b13] text-white font-semibold">Ver receta</a>
+								<WhatsAppLink location="receta_destacada" product={featured.data.relatedProduct || featured.data.title} page={recipePath(featured)} extra="Vi la receta de la semana y quiero pedirla hecha." class="inline-flex items-center justify-center min-h-11 px-6 rounded-full bg-[#075E54] text-white font-semibold text-center">
+									¿Sin tiempo? Pídela hecha
+								</WhatsAppLink>
+							</div>
+						</div>
+					</article>
+				) : (
+					<div class="bg-white border border-dashed border-[#b42318] rounded-3xl p-8 lg:p-12">
+						<p class="font-serif text-2xl text-[#1e1b13] mb-3">Todavía no hay receta publicada</p>
+						<p class="text-[#50453b] max-w-xl mb-6">
+							La ficha ya está lista. La primera receta aparece aquí cuando la pastelería entregue su texto y sus fotos y se publique. Nada de este índice es una receta inventada.
+						</p>
+						<div class="flex flex-col sm:flex-row gap-3">
+							<a href="/productos/" class="inline-flex items-center justify-center min-h-11 px-6 rounded-full bg-[#1e1b13] text-white font-semibold">Ver productos</a>
+							<WhatsAppLink location="recetario_vacio" page="/recetario/" class="inline-flex items-center justify-center min-h-11 px-6 rounded-full border border-[#1e1b13] font-semibold text-center">
+								Pedir por WhatsApp
+							</WhatsAppLink>
+						</div>
+					</div>
+				)}
+			</section>
+
+			<nav class="mb-8" aria-label="Categorías del recetario">
+				<ChipScroller>
+				<ul class="flex gap-2 pb-2 w-max min-w-full">
+					<li><a href="/recetario/" class="inline-flex items-center min-h-11 px-4 rounded-full bg-[#ff6666] text-[#1e1b13] font-semibold whitespace-nowrap" aria-current="page">Todas</a></li>
+					{CATEGORIES.map((category) => (
+						<li>
+							<a href={`/recetario/categoria/${category.id}/`} class="inline-flex items-center min-h-11 px-4 rounded-full bg-white border border-[#e9ddd0] text-[#1e1b13] font-medium whitespace-nowrap">
+								{category.label}
+							</a>
+						</li>
+					))}
+				</ul>
+				</ChipScroller>
+			</nav>
+
+			{recipes.length > 0 ? (
+				<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+					{recipes.map((recipe) => <RecipeCard recipe={recipe} />)}
+				</div>
+			) : (
+				<p class="text-[#50453b]">0 recetas publicadas. Las categorías de arriba quedan preparadas para cuando haya fichas.</p>
+			)}
+
+			<section class="mt-16 bg-[#f5edde] rounded-3xl p-8 lg:p-12" aria-labelledby="suscripcion">
+				<h2 id="suscripcion" class="font-serif text-3xl text-[#1e1b13] mb-3">Recibe la receta de la semana</h2>
+				<p class="text-[#50453b] max-w-2xl mb-6">
+					La lista de correo todavía no está conectada: no guardamos direcciones en este formulario. Si quieres el aviso, escríbenos por WhatsApp y la pastelería decide cómo enviarla.
+				</p>
+				<form class="max-w-xl space-y-4">
+					<label for="newsletter-email" class="block text-sm font-medium text-[#1e1b13]">Correo electrónico</label>
+					<input id="newsletter-email" type="email" disabled placeholder="Pendiente de confirmar con la clienta" class="w-full min-h-11 px-4 rounded-xl border border-[#e9ddd0] bg-white/70 text-[#5c5148]" />
+					<p class="text-sm text-[#5c5148]">
+						<label class="inline-flex items-start gap-3">
+							<input type="checkbox" disabled class="mt-1" />
+							<span>Acepto recibir el recetario por correo. El aviso de privacidad lo redacta la clienta; este casillero no envía nada.</span>
+						</label>
+					</p>
+				</form>
+				<WhatsAppLink location="recetario_suscripcion" page="/recetario/" extra="Quiero recibir la receta de la semana." class="mt-4 inline-flex items-center justify-center min-h-11 px-6 rounded-full bg-[#075E54] text-white font-semibold">
+					Recibirla por WhatsApp
+				</WhatsAppLink>
+			</section>
+		</div>
+	</main>
+	<Footer />
+	<WhatsAppFloat />
+</Layout>

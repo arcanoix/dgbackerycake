@@ -1,0 +1,79 @@
+---
+import WaGlyph from './WaGlyph.astro';
+import { heroHasAI } from '../data/hero-meta';
+import { heroLayers, srcset } from '../data/hero-assets';
+import { fase1WhatsappHref } from '../lib/whatsapp-fase1';
+
+/**
+ * Copy de ejemplo (falta validarlo con el cliente): el subtítulo,
+ * el CTA "Ver productos" y el alt de la torta. No inventar otra cosa.
+ * El alt con sufijo y la leyenda salen del manifiesto (ai: true/false).
+ */
+const heroHref = fase1WhatsappHref('hero');
+---
+
+<dg-scene data-scene="hero">
+	<section class="dg-hero" data-dg-hero data-hero="fase1" aria-labelledby="hero-h1">
+		<div class="dg-hero-in">
+			<div class="dg-copy">
+				<p class="dg-eyebrow">★ Creamos momentos especiales</p>
+				<h1 id="hero-h1">
+					Tortas únicas, <em>hechas</em> con dedicación
+				</h1>
+				<!-- Copy de ejemplo: falta validarlo con el cliente. -->
+				<p class="dg-sub">
+					Tortas, panes, galletas y línea saludable para tus celebraciones y tu día a día. Cuéntanos qué necesitas y lo coordinamos por WhatsApp.
+				</p>
+				<div class="dg-ctas">
+					<a
+						class="dg-btn dg-btn-wa"
+						href={heroHref}
+						target="_blank"
+						rel="noopener noreferrer"
+						data-wa-location="hero"
+						data-wa-ref="hero-fase1"
+						data-wa-product=""
+					>
+						<WaGlyph size={20} />
+						Pedir por WhatsApp
+					</a>
+					<!-- Copy de ejemplo: falta validarlo con el cliente. -->
+					<a class="dg-btn dg-btn-sec" href="/productos/" data-ga-location="hero" data-ga-item="ver_productos">
+						Ver productos
+					</a>
+				</div>
+				<p class="dg-micro">
+					<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+						<path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"></path>
+					</svg>
+					Entregas en Valencia, Carabobo
+				</p>
+			</div>
+			<div class="dg-stage-wrap">
+				<div class="dg-stage">
+					{
+						heroLayers.map((layer) => (
+							<picture class:list={['dg-layer', `l-${layer.id}`]}>
+								<source type="image/avif" srcset={srcset(layer.avif)} sizes={layer.sizes} />
+								<source type="image/webp" srcset={srcset(layer.webp)} sizes={layer.sizes} />
+								<img
+									src={layer.webp[1]?.url ?? layer.webp[0].url}
+									srcset={srcset(layer.webp)}
+									sizes={layer.sizes}
+									width={layer.width}
+									height={layer.height}
+									alt={layer.altText}
+									decoding="async"
+									loading={layer.lcp ? undefined : 'lazy'}
+									fetchpriority={layer.lcp ? 'high' : 'low'}
+									data-ai-placeholder={layer.ai ? 'true' : undefined}
+								/>
+							</picture>
+						))
+					}
+				</div>
+				{heroHasAI && <p class="dg-ai-label" data-ai-label>Imagen ilustrativa</p>}
+			</div>
+		</div>
+	</section>
+</dg-scene>

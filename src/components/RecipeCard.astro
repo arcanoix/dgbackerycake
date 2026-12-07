@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets';
+import { categoryLabel, difficultyLabel, formatMinutes, recipePath, totalMinutes, type Recipe } from '../lib/recipes';
+
+interface Props {
+	recipe: Recipe;
+}
+
+const { recipe } = Astro.props;
+const data = recipe.data;
+const href = recipePath(recipe);
+---
+
+<article class="bg-white border border-[#e9ddd0] rounded-3xl overflow-hidden flex flex-col" data-recipe-card data-category={data.category} data-difficulty={data.difficulty} data-minutes={totalMinutes(data)}>
+	<a href={href} class="block">
+		<div class="aspect-[4/3] bg-[#f5edde] overflow-hidden">
+			{data.heroImage ? (
+				<Image src={data.heroImage} alt={data.heroImageAlt} width={800} height={600} class="w-full h-full object-cover" />
+			) : (
+				<div class="w-full h-full flex items-center justify-center text-center px-6 text-[#b42318] font-semibold">[Foto pendiente de la clienta]</div>
+			)}
+		</div>
+	</a>
+	<div class="p-6 flex flex-col gap-4 flex-1">
+		<p class="category-label text-[#b42318]">{categoryLabel(data.category)}</p>
+		<h3 class="font-serif text-2xl text-[#1e1b13]">
+			<a href={href}>{data.title}</a>
+		</h3>
+		<p class="text-[#50453b] text-sm">{data.description}</p>
+		<ul class="flex flex-wrap gap-2 text-sm text-[#50453b]">
+			<li class="px-3 py-1 rounded-full bg-[#fff8ef] border border-[#e9ddd0]">{formatMinutes(totalMinutes(data))}</li>
+			<li class="px-3 py-1 rounded-full bg-[#fff8ef] border border-[#e9ddd0]">{difficultyLabel(data.difficulty)}</li>
+			{data.orderable && <li class="px-3 py-1 rounded-full bg-[#fff8ef] border border-[#e9ddd0]">Se puede pedir hecha</li>}
+		</ul>
+		<a href={href} class="mt-auto inline-flex items-center justify-center min-h-11 px-5 rounded-full border border-[#1e1b13] font-semibold text-[#1e1b13]">Ver receta</a>
+	</div>
+</article>

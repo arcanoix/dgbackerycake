@@ -1,15 +1,19 @@
 ---
 import { Image } from 'astro:assets';
+import WhatsAppLink from './WhatsAppLink.astro';
+import manifest from '../data/hero-assets.json';
+import { rejectAiPricedImage } from '../lib/ai-hero-guard.mjs';
 
 interface Props {
   title: string;
   description: string;
-  image: any; // Allow for dynamic Image import or regular string paths if needed, though ImageMetadata is standard
+  image: any;
   category?: string;
   price?: string;
 }
 
 const { title, description, image, category, price } = Astro.props;
+rejectAiPricedImage(image, price, manifest);
 ---
 
 <div class="group relative bg-white/40 backdrop-blur-sm rounded-3xl overflow-hidden transition-transform duration-700 hover:shadow-2xl hover:-translate-y-2 border border-white/40">
@@ -25,7 +29,7 @@ const { title, description, image, category, price } = Astro.props;
     
     <!-- Category Badge (Glass) -->
     {category && (
-      <span class="absolute top-6 left-6 px-4 py-1.5 text-[0.65rem] font-bold tracking-widest uppercase bg-white/60 backdrop-blur-md border border-white/40 text-[#ff6666] rounded-full z-10">
+      <span class="absolute top-6 left-6 px-4 py-1.5 text-[0.65rem] font-bold tracking-widest uppercase bg-white/80 backdrop-blur-md border border-white/40 text-[#b42318] rounded-full z-10">
         {category}
       </span>
     )}
@@ -39,22 +43,21 @@ const { title, description, image, category, price } = Astro.props;
           <span class="text-white font-bold text-xl sm:text-2xl drop-shadow-md">{price}</span>
         )}
       </div>
-      <a
-        href="https://wa.me/584128477968"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="w-full inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-4 bg-white text-[#1e1b13] font-bold text-xs sm:text-sm uppercase tracking-widest rounded-full opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-500 shadow-xl"
+      <WhatsAppLink
+        location="tarjeta"
+        product={title}
+        class="w-full inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-4 bg-white text-[#1e1b13] font-bold text-sm sm:text-base rounded-full opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-500 shadow-xl min-h-11"
       >
         Pedir vía WhatsApp
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 12h14M12 5l7 7-7 7"/>
         </svg>
-      </a>
+      </WhatsAppLink>
     </div>
   </div>
   
   <div class="p-8 pb-10">
-    <h3 class="font-serif text-2xl font-bold text-[#1e1b13] mb-3 group-hover:text-[#ff6666] transition-colors">{title}</h3>
+    <h3 class="font-serif text-2xl font-bold text-[#1e1b13] mb-3 group-hover:text-[#b42318] transition-colors">{title}</h3>
     <p class="text-[#50453b] text-base leading-relaxed opacity-80">{description}</p>
   </div>
 </div>

@@ -21,7 +21,7 @@ const { name, text, rating = 5, service } = Astro.props;
   <p class="text-[#50453b] leading-relaxed mb-6 italic">"{text}"</p>
   
   <!-- Rating -->
-  <div class="flex gap-1 mb-4" aria-label={`Calificación: ${rating} de 5 estrellas`}>
+  <div class="flex gap-1 mb-4" role="img" aria-label={`Calificación: ${rating} de 5 estrellas`}>
     {Array.from({ length: rating }).map(() => (
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#ff6666" aria-hidden="true">
         <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
@@ -36,7 +36,7 @@ const { name, text, rating = 5, service } = Astro.props;
         {name.charAt(0)}
       </div>
       <div>
-        <h4 class="font-serif font-semibold text-[#1e1b13]">{name}</h4>
+        <p class="font-serif font-semibold text-[#1e1b13]">{name}</p>
         {service && (
           <span class="text-sm text-[#50453b]">{service}</span>
         )}

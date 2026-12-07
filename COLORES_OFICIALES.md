@@ -1,5 +1,22 @@
 # 🎨 Paleta de Colores Oficiales - DGBACKERY&CAKE
 
+## Contraste AA (diciembre 2026)
+
+El coral de marca `#ff6666` no llega a 4.5:1 sobre crema `#fff8ef` (2.71:1), arena `#f5edde` (2.46:1) ni blanco (2.86:1). El blanco sobre ese coral también se queda en 2.86:1. Se mantienen los dos usos:
+
+| Uso | Hex | Sobre | Contraste |
+|---|---|---|---|
+| Coral de marca (fondos de botón, franjas, acento sobre tinta `#1e1b13`) | `#ff6666` | texto tinta `#1e1b13` | 6.01:1 |
+| Coral de texto (etiquetas, enlaces, palabras de título sobre fondos claros) | `#b42318` | crema `#fff8ef` | 6.24:1 |
+| Coral de texto | `#b42318` | arena `#f5edde` | 5.65:1 |
+| Coral de texto | `#b42318` | blanco | 6.57:1 |
+| Coral de marca sobre el footer tinta | `#ff6666` | `#1e1b13` | 6.01:1 |
+| Verde del botón flotante (antes `#25D366`, 1.98:1 con icono blanco) | `#128C7E` | blanco | 4.14:1 |
+
+El texto auxiliar `#82756a` (4.24:1 sobre crema) pasó a `#5c5148` (7.31:1 sobre crema, 6.62:1 sobre arena) en contacto. La clienta puede pedir un coral de texto más claro si `#b42318` le resulta oscuro; no conviene volver a `#ff6666` en texto pequeño.
+
+
+
 ## Colores del Logo
 
 La paleta de colores ha sido actualizada para reflejar los colores oficiales del logo de DGBACKERY&CAKE:

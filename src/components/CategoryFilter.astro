@@ -1,4 +1,6 @@
 ---
+import ChipScroller from './ChipScroller.astro';
+
 interface Props {
   categories: { id: string; label: string; count: number }[];
 }
@@ -6,21 +8,23 @@ interface Props {
 const { categories } = Astro.props;
 ---
 
-<div class="flex items-center gap-2 py-4 overflow-x-auto no-scrollbar" data-category-filter>
+<ChipScroller>
+<div class="flex items-center gap-2 py-4 w-max min-w-full" data-category-filter>
   {categories.map((category, index) => (
     <a
       href={`#${category.id}`}
       data-category-pill={category.id}
       class:list={[
-        "category-pill whitespace-nowrap px-5 py-2.5 text-sm font-medium transition-colors duration-300 flex items-center gap-2",
+        "category-pill whitespace-nowrap px-5 min-h-11 text-sm font-medium transition-colors duration-300 flex items-center gap-2",
         index === 0 && "active",
       ]}
     >
       {category.label}
-      <span class="text-xs opacity-70">({category.count})</span>
+      <span class="text-xs">({category.count})</span>
     </a>
   ))}
 </div>
+</ChipScroller>
 
 <style>
   .no-scrollbar {
@@ -45,12 +49,12 @@ const { categories } = Astro.props;
 
   .category-pill.active {
     background: #ff6666;
-    color: white;
+    color: #1e1b13;
     border-color: #ff6666;
   }
 
   .category-pill.active span {
-    color: rgba(255, 255, 255, 0.85);
+    color: #1e1b13;
   }
 </style>
 

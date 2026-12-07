@@ -1,8 +1,15 @@
 ---
+import '../styles/fonts.css';
+import '../styles/fase1.css';
+import { HERO_FASE1 } from '../data/flags';
+import { heroVariant } from '../data/hero-meta';
+
 interface Props {
 	title?: string;
 	description?: string;
 	image?: string;
+	imageWidth?: number;
+	imageHeight?: number;
 	type?: string;
 }
 
@@ -10,16 +17,38 @@ const {
 	title = 'DGBACKERY&CAKE - Repostería Artesanal y Pan Fresco',
 	description = 'Tortas personalizadas, pan artesanal y repostería de calidad. Hacemos realidad tus momentos especiales con sabor y dedicación.',
 	image = '/og-image.jpg',
+	imageWidth = 1200,
+	imageHeight = 630,
 	type = 'website'
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const imageURL = new URL(image, Astro.site);
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang="es" class="no-js" data-hero-variant={HERO_FASE1 ? heroVariant : undefined}>
 	<head>
 		<meta charset="UTF-8" />
+		<script is:inline>
+			document.documentElement.classList.remove('no-js');
+			document.documentElement.classList.add('js');
+			(function () {
+				var lite = false;
+				var save = false;
+				try {
+					var c = navigator.connection;
+					if (c && (c.saveData || c.effectiveType === '2g' || c.effectiveType === 'slow-2g')) {
+						lite = true;
+						save = true;
+					}
+					if (navigator.deviceMemory && navigator.deviceMemory < 4) lite = true;
+					if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) lite = true;
+				} catch (e) {}
+				if (lite) document.documentElement.classList.add('dg-lite');
+				if (save) document.documentElement.classList.add('dg-save-data');
+			})();
+		</script>
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="theme-color" content="#fff8ef" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -29,14 +58,18 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		<meta name="description" content={description} />
 		<meta name="keywords" content="repostería, tortas, pan artesanal, pasteles, postres, pedidos personalizados, cumpleaños, eventos, DGBACKERY, repostería casera" />
 		<link rel="canonical" href={canonicalURL} />
+		<link rel="alternate" type="application/rss+xml" title="Recetario DGBACKERY&CAKE" href="/recetario/rss.xml" />
 		
 		<!-- Open Graph / Facebook -->
 		<meta property="og:type" content={type} />
 		<meta property="og:url" content={canonicalURL} />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
-		<meta property="og:image" content={new URL(image, Astro.site)} />
-		<meta property="og:locale" content="es_ES" />
+		<meta property="og:image" content={imageURL} />
+		<meta property="og:image:width" content={String(imageWidth)} />
+		<meta property="og:image:height" content={String(imageHeight)} />
+		<meta property="og:image:type" content="image/jpeg" />
+		<meta property="og:locale" content="es_VE" />
 		<meta property="og:site_name" content="DGBACKERY&CAKE" />
 		
 		<!-- Twitter -->
@@ -44,15 +77,20 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		<meta name="twitter:url" content={canonicalURL} />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
-		<meta name="twitter:image" content={new URL(image, Astro.site)} />
+		<meta name="twitter:image" content={imageURL} />
+
+		<link rel="manifest" href="/manifest.json" />
+		<link rel="apple-touch-icon" href="/icons/icon-192.png" />
 		
-		<!-- Preconnect to external domains -->
 		<link rel="preconnect" href="https://www.googletagmanager.com" />
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		
-		<!-- Google Fonts - L'Artisan Crème Design System -->
-		<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet" />
+		<link rel="preload" href="/fonts/noto-serif-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+		<!-- gtag en el hilo principal. Partytown reenvía dataLayer.push. -->
+		<script is:inline>
+			window.dataLayer = window.dataLayer || [];
+			window.gtag = function gtag(){dataLayer.push(arguments);};
+		</script>
 		
 		<!-- Per-page head injections (Schema markup, etc.) -->
 		<slot name="head" />
@@ -90,13 +128,90 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 			}
 		</script>
 		
-		<!-- Service Worker registration -->
+		<!-- Service Worker: el cliente con el SW viejo toma el nuevo y recarga una vez. -->
 		<script>
 			if ('serviceWorker' in navigator) {
+				const hadController = !!navigator.serviceWorker.controller;
+				if (sessionStorage.getItem('sw-reloaded') === '1') {
+					sessionStorage.removeItem('sw-reloaded');
+				}
+				navigator.serviceWorker.addEventListener('controllerchange', () => {
+					if (!hadController) return;
+					if (sessionStorage.getItem('sw-reloaded') === '1') return;
+					sessionStorage.setItem('sw-reloaded', '1');
+					window.location.reload();
+				});
 				window.addEventListener('load', () => {
-					navigator.serviceWorker.register('/sw.js').catch(() => {});
+					navigator.serviceWorker.register('/sw.js').then((reg) => {
+						reg.update().catch(() => {});
+					}).catch(() => {});
 				});
 			}
+		</script>
+		<script>
+			// Envío sin cambios (gtag o dataLayer.push). Otro PR corrige que estos
+			// eventos lleguen a g/collect. Hero y header solo suman ref y hero_variant.
+			function trackEvent(name: string, params: Record<string, string>) {
+				const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
+				if (typeof gtag === 'function') {
+					gtag('event', name, params);
+					return;
+				}
+				window.dataLayer = window.dataLayer || [];
+				window.dataLayer.push(['event', name, params]);
+			}
+
+			function refFrom(link: Element): string {
+				const explicit = link.getAttribute('data-wa-ref');
+				if (explicit) return explicit;
+				const href = link.getAttribute('href') || '';
+				try {
+					const text = new URL(href, window.location.href).searchParams.get('text') || '';
+					const match = text.match(/Ref:\s*(.+)$/m);
+					return match ? match[1].trim() : '';
+				} catch {
+					return '';
+				}
+			}
+
+			function withVariant(params: Record<string, string>): Record<string, string> {
+				const heroVariant = document.documentElement.getAttribute('data-hero-variant') || '';
+				if (heroVariant) params.hero_variant = heroVariant;
+				return params;
+			}
+
+			document.addEventListener('click', (event) => {
+				const target = event.target;
+				if (!(target instanceof Element)) return;
+				const link = target.closest('a[data-wa-location]');
+				if (link) {
+					const params = withVariant({
+						location: link.getAttribute('data-wa-location') || '',
+						product: link.getAttribute('data-wa-product') || '',
+						ref: refFrom(link),
+					});
+					trackEvent('cta_whatsapp_click', params);
+					trackEvent('generate_lead', { ...params, lead_source: 'whatsapp' });
+					return;
+				}
+				const cta = target.closest('a[data-ga-item]');
+				if (cta) {
+					trackEvent('select_content', withVariant({
+						content_type: 'cta',
+						item_id: cta.getAttribute('data-ga-item') || '',
+						location: cta.getAttribute('data-ga-location') || '',
+					}));
+					return;
+				}
+				// El botón ya actualizó aria-expanded en su propio listener (burbujea después).
+				const menuBtn = target.closest('#menu-btn');
+				const header = document.getElementById('site-header');
+				if (!(menuBtn instanceof HTMLButtonElement) || header?.dataset.bound !== '1') return;
+				trackEvent('select_content', withVariant({
+					content_type: 'menu',
+					item_id: menuBtn.getAttribute('aria-expanded') === 'true' ? 'abrir' : 'cerrar',
+				}));
+			});
 		</script>
 	</body>
 </html>
@@ -117,9 +232,23 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 			--color-surface-container-highest: #e9e2d3;
 			--color-surface-container-lowest: #ffffff;
 			
-			--color-primary: #ff6666;
+			/* Tokens SPEC §7. El coral #ff6666 no es texto ni fondo de botón con blanco. */
+			--dg-cream: #fff8ef;
+			--dg-sand: #f5edde;
+			--dg-ink: #1e1b13;
+			--dg-text: #50453b;
+			--dg-coral: #ff6666;
+			--dg-gold: #ffcc99;
+			--dg-accent: #b42318;
+			--dg-accent-hover: #8f1b11;
+			--dg-wa: #0f766e;
+			--dg-wa-hover: #0b5c53;
+			--dg-focus: #1e1b13;
+
+			/* Coral de texto AA. El coral de marca #ff6666 se usa en fondos. Ver COLORES_OFICIALES.md */
+			--color-primary: #b42318;
 			--color-primary-container: #ffc8c5;
-			--color-on-primary: #ffffff;
+			--color-on-primary: #1e1b13;
 			--color-on-primary-container: #cc4444;
 			
 			--color-secondary: #ffcc99;
@@ -156,7 +285,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		html,
 		body {
 			@apply m-0 p-0 w-full min-h-full;
-			font-family: 'Manrope', system-ui, sans-serif;
+			font-family: 'Manrope', 'Manrope Fallback', system-ui, sans-serif;
 			color: var(--color-on-surface);
 			background-color: var(--color-surface);
 			-webkit-font-smoothing: antialiased;
@@ -166,7 +295,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		
 		/* Editorial Typography */
 		h1, h2, h3, h4, h5, h6 {
-			font-family: 'Noto Serif', serif;
+			font-family: 'Noto Serif', 'Noto Serif Fallback', Georgia, serif;
 			font-weight: 600;
 			margin: 0;
 			line-height: 1.2;
@@ -205,7 +334,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		}
 		
 		button {
-			font-family: 'Manrope', system-ui, sans-serif;
+			font-family: 'Manrope', 'Manrope Fallback', system-ui, sans-serif;
 			cursor: pointer;
 			border: none;
 			background: none;
@@ -217,7 +346,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		.btn-primary {
 			@apply inline-flex items-center justify-center px-8 py-4;
 			background: linear-gradient(135deg, var(--color-brand-coral), #e55555);
-			color: white;
+			color: #1e1b13;
 			font-weight: 600;
 			font-size: 0.95rem;
 			letter-spacing: 0.025em;
@@ -250,7 +379,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		
 		/* Category Label Style */
 		.category-label {
-			font-family: 'Manrope', sans-serif;
+			font-family: 'Manrope', 'Manrope Fallback', sans-serif;
 			font-size: 0.75rem;
 			font-weight: 600;
 			letter-spacing: 0.15em;
@@ -300,7 +429,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		
 		/* Script/Display Font for Romantic Accents */
 		.font-script {
-			font-family: 'Dancing Script', 'Noto Serif', cursive;
+			font-family: 'Noto Serif', 'Noto Serif Fallback', Georgia, serif;
 		}
 	}
 	
@@ -321,21 +450,38 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 			scroll-margin-top: 6rem;
 		}
 	
-		/* Scroll-triggered animation classes */
+		/* El estado oculto solo existe con JS. Sin script el contenido sigue visible. */
 		.animate-on-scroll {
+			transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+		}
+
+		.animate-fade {
+			transition: opacity 0.8s ease-out;
+		}
+
+		@media (scripting: enabled) {
+			.animate-on-scroll {
+				opacity: 0;
+				transform: translateY(24px);
+			}
+
+			.animate-fade {
+				opacity: 0;
+			}
+		}
+
+		html.js .animate-on-scroll:not(.is-visible) {
 			opacity: 0;
 			transform: translateY(24px);
-			transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+		}
+
+		html.js .animate-fade:not(.is-visible) {
+			opacity: 0;
 		}
 		
 		.animate-on-scroll.is-visible {
 			opacity: 1;
 			transform: translateY(0);
-		}
-		
-		.animate-fade {
-			opacity: 0;
-			transition: opacity 0.8s ease-out;
 		}
 		
 		.animate-fade.is-visible {
@@ -357,8 +503,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		left: 50%;
 		transform: translateX(-50%);
 		z-index: 9999;
-		background: var(--color-primary);
-		color: white;
+		background: var(--color-brand-coral);
+		color: #1e1b13;
 		padding: 0.75rem 1.5rem;
 		font-weight: 600;
 		border-radius: 0 0 0.75rem 0.75rem;
