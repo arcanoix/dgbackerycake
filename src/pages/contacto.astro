@@ -131,7 +131,7 @@ const icons = {
 				<div class="grid lg:grid-cols-2 gap-12 lg:gap-16">
 					
 					<!-- Contact Methods -->
-					<div>
+					<div class="min-w-0">
 						<span class="category-label text-[#b42318] mb-4 block">Información de Contacto</span>
 						<h2 class="font-serif text-3xl sm:text-4xl font-semibold text-[#1e1b13] mb-6">
 							Conecta con nosotros
@@ -149,9 +149,11 @@ const icons = {
 								>
 									<div class={`w-12 h-12 flex items-center justify-center rounded-xl ${method.color} transition-transform duration-300 group-hover:scale-110`}
 									set:html={icons[method.icon]} />
-									<div class="flex-1">
+									<div class="min-w-0 flex-1">
 										<div class="text-sm text-[#5c5148] mb-1">{method.title}</div>
-										<div class="font-semibold text-[#1e1b13]">{method.value}</div>
+										<div class="font-semibold text-[#1e1b13] [overflow-wrap:anywhere]">
+											{method.icon === 'mail' ? <Fragment>dgbakerycake@<wbr />gmail.com</Fragment> : method.value}
+										</div>
 										<div class="text-xs text-[#50453b]">{method.subtitle}</div>
 									</div>
 									<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#5c5148] transition-transform duration-300 group-hover:translate-x-1">
@@ -205,7 +207,7 @@ const icons = {
 					</div>
 
 					<!-- Contact Form -->
-					<div class="lg:pl-8">
+					<div class="min-w-0 lg:pl-8">
 						<span class="category-label text-[#b42318] mb-4 block">Formulario</span>
 						<h2 class="font-serif text-3xl sm:text-4xl font-semibold text-[#1e1b13] mb-6">
 							Envíanos un mensaje
