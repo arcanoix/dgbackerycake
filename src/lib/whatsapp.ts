@@ -1,7 +1,7 @@
 import { SITE } from '../data/site';
 
 export interface WhatsAppOptions {
-	/** Ruta de la página, por ejemplo `/productos/`. Se envía como `Ref:`. */
+	/** Ruta de la página (conservada por compatibilidad en llamadas existentes; ya no se incluye en el texto). */
 	page: string;
 	/** Nombre del producto, si el enlace sale de una ficha. */
 	product?: string;

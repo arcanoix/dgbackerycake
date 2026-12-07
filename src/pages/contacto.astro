@@ -213,7 +213,7 @@ const icons = {
 							Envíanos un mensaje
 						</h2>
 						
-						<form id="contactForm" class="space-y-6" data-wa-number={SITE.whatsapp} data-wa-page="/contacto/">
+						<form id="contactForm" class="space-y-6" data-wa-number={SITE.whatsapp}>
 							<div class="grid sm:grid-cols-2 gap-6">
 								<div>
 									<label for="name" class="block text-sm font-medium text-[#1e1b13] mb-2">Nombre completo *</label>
@@ -393,7 +393,6 @@ const icons = {
 		const phone = String(formData.get('phone') ?? '');
 		const subject = String(formData.get('subject') ?? '');
 		const message = String(formData.get('message') ?? '');
-		const page = form.dataset.waPage || '/contacto/';
 		const number = form.dataset.waNumber || '';
 		const text = [
 			`Hola DG Bakery Cake, mi nombre es ${name}.`,
