@@ -10,17 +10,15 @@ export interface WhatsAppOptions {
 }
 
 /**
- * Enlace wa.me con el producto (cuando aplica) y `Ref: <página>`.
- * El número es el que ya publica el sitio.
+ * Mensaje prellenado sin identificadores ni datos personales.
+ * La página y la campaña van en el evento, no en el texto.
  */
-export function whatsappHref({ page, product, extra }: WhatsAppOptions): string {
-	const ref = page.startsWith('/') ? page : `/${page}`;
+export function whatsappHref({ page: _page, product, extra }: WhatsAppOptions): string {
 	const lines = [
 		product
 			? `Hola DG Bakery Cake, quiero pedir: ${product}.`
 			: 'Hola DG Bakery Cake, quiero hacer un pedido.',
 	];
 	if (extra) lines.push(extra);
-	lines.push(`Ref: ${ref}`);
 	return `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
