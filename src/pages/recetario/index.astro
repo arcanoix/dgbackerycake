@@ -5,6 +5,7 @@ import Footer from '../../components/Footer.astro';
 import WhatsAppFloat from '../../components/WhatsAppFloat.astro';
 import WhatsAppLink from '../../components/WhatsAppLink.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
+import ChipScroller from '../../components/ChipScroller.astro';
 import { Image } from 'astro:assets';
 import { CATEGORIES, difficultyLabel, formatMinutes, getPublishedRecipes, recipePath, totalMinutes } from '../../lib/recipes';
 
@@ -87,7 +88,8 @@ const itemList = recipes.length
 			</section>
 
 			<nav class="mb-8" aria-label="Categorías del recetario">
-				<ul class="flex gap-2 overflow-x-auto pb-2">
+				<ChipScroller>
+				<ul class="flex gap-2 pb-2 w-max min-w-full">
 					<li><a href="/recetario/" class="inline-flex items-center min-h-11 px-4 rounded-full bg-[#ff6666] text-[#1e1b13] font-semibold whitespace-nowrap" aria-current="page">Todas</a></li>
 					{CATEGORIES.map((category) => (
 						<li>
@@ -97,6 +99,7 @@ const itemList = recipes.length
 						</li>
 					))}
 				</ul>
+				</ChipScroller>
 			</nav>
 
 			{recipes.length > 0 ? (

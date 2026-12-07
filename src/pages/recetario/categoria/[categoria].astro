@@ -4,6 +4,7 @@ import Header from '../../../components/Header.astro';
 import Footer from '../../../components/Footer.astro';
 import WhatsAppFloat from '../../../components/WhatsAppFloat.astro';
 import RecipeCard from '../../../components/RecipeCard.astro';
+import ChipScroller from '../../../components/ChipScroller.astro';
 import { CATEGORIES, categoryLabel, getPublishedRecipes } from '../../../lib/recipes';
 
 export async function getStaticPaths() {
@@ -35,7 +36,8 @@ const current = String(categoria);
 			<p class="category-label text-[#b42318] mb-4">{label}</p>
 			<h1 class="font-serif text-4xl sm:text-5xl text-[#1e1b13] mb-8">Recetas de {label.toLowerCase()}</h1>
 			<nav class="mb-10" aria-label="Categorías del recetario">
-				<ul class="flex gap-2 overflow-x-auto pb-2">
+				<ChipScroller>
+				<ul class="flex gap-2 pb-2 w-max min-w-full">
 					<li><a href="/recetario/" class="inline-flex items-center min-h-11 px-4 rounded-full bg-white border border-[#e9ddd0] font-medium whitespace-nowrap">Todas</a></li>
 					{CATEGORIES.map((category) => (
 						<li>
@@ -52,6 +54,7 @@ const current = String(categoria);
 						</li>
 					))}
 				</ul>
+				</ChipScroller>
 			</nav>
 			{recipes.length > 0 ? (
 				<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">

@@ -1,0 +1,96 @@
+---
+interface Props {
+	class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<div class:list={['chip-scroller', className]} data-chip-scroller>
+	<div
+		class="chip-scroller-track"
+		data-chip-track
+		tabindex="-1"
+		role="region"
+		aria-label="Categorías"
+	>
+		<slot />
+	</div>
+	<span class="chip-scroller-fade" data-chip-fade hidden aria-hidden="true"></span>
+</div>
+
+<style>
+	.chip-scroller {
+		position: relative;
+	}
+
+	.chip-scroller-track {
+		overflow-x: auto;
+		scrollbar-width: thin;
+	}
+
+	.chip-scroller-track:focus-visible {
+		outline: 2px solid #b42318;
+		outline-offset: 2px;
+	}
+
+	.chip-scroller-fade {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		width: 3rem;
+		pointer-events: none;
+		background: linear-gradient(90deg, rgb(255 248 239 / 0), #fff8ef 72%);
+	}
+
+	.chip-scroller-fade[hidden] {
+		display: none;
+	}
+</style>
+
+<script>
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	function sync(root: HTMLElement) {
+		const track = root.querySelector<HTMLElement>('[data-chip-track]');
+		const fade = root.querySelector<HTMLElement>('[data-chip-fade]');
+		if (!track || !fade) return;
+		const overflow = track.scrollWidth - track.clientWidth > 2;
+		const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+		fade.hidden = !overflow || atEnd;
+		track.tabIndex = overflow ? 0 : -1;
+		track.setAttribute(
+			'aria-label',
+			overflow && !atEnd
+				? 'Categorías. Hay más hacia la derecha: desliza o usa las flechas.'
+				: 'Categorías'
+		);
+	}
+
+	function bind(root: HTMLElement) {
+		if (root.dataset.chipBound === 'true') return;
+		root.dataset.chipBound = 'true';
+		const track = root.querySelector<HTMLElement>('[data-chip-track]');
+		if (!track) return;
+		const update = () => sync(root);
+		track.addEventListener('scroll', update, { passive: true });
+		window.addEventListener('resize', update);
+		track.addEventListener('keydown', (event) => {
+			if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+			const distance = event.key === 'ArrowRight' ? 96 : -96;
+			track.scrollBy({
+				left: distance,
+				behavior: reduceMotion.matches ? 'auto' : 'smooth',
+			});
+			event.preventDefault();
+		});
+		update();
+	}
+
+	function init() {
+		document.querySelectorAll<HTMLElement>('[data-chip-scroller]').forEach(bind);
+	}
+
+	init();
+</script>

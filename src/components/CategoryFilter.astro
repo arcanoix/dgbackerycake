@@ -1,4 +1,6 @@
 ---
+import ChipScroller from './ChipScroller.astro';
+
 interface Props {
   categories: { id: string; label: string; count: number }[];
 }
@@ -6,7 +8,8 @@ interface Props {
 const { categories } = Astro.props;
 ---
 
-<div class="flex items-center gap-2 py-4 overflow-x-auto no-scrollbar" data-category-filter>
+<ChipScroller>
+<div class="flex items-center gap-2 py-4 w-max min-w-full" data-category-filter>
   {categories.map((category, index) => (
     <a
       href={`#${category.id}`}
@@ -21,6 +24,7 @@ const { categories } = Astro.props;
     </a>
   ))}
 </div>
+</ChipScroller>
 
 <style>
   .no-scrollbar {
