@@ -3,24 +3,26 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppFloat from '../components/WhatsAppFloat.astro';
+import { bakeryJsonLd, SITE } from '../data/site';
+import { whatsappHref } from '../lib/whatsapp';
 
 const contactMethods = [
   {
     icon: 'phone',
     title: 'Teléfono',
     value: '+58 412-8477968',
-    subtitle: 'Lun - Sáb: 8:00 AM - 6:00 PM',
+    subtitle: 'Lun–Vie 8:00–18:00 · Sáb 9:00–17:00',
     link: 'tel:+584128477968',
-    color: 'bg-[#ff6666]',
+    color: 'bg-[#ff6666] text-[#1e1b13]',
   },
   {
     icon: 'whatsapp',
     title: 'WhatsApp',
     value: '+58 412-8477968',
     subtitle: 'Respuesta rápida garantizada',
-    link: 'https://wa.me/584128477968',
+    link: whatsappHref({ page: '/contacto/' }),
     external: true,
-    color: 'bg-[#25D366]',
+    color: 'bg-[#128C7E] text-white',
   },
   {
     icon: 'mail',
@@ -28,7 +30,7 @@ const contactMethods = [
     value: 'dgbakerycake@gmail.com',
     subtitle: 'Te respondemos en 24 horas',
     link: 'mailto:dgbakerycake@gmail.com',
-    color: 'bg-[#ff6666]',
+    color: 'bg-[#ff6666] text-[#1e1b13]',
   },
 ];
 
@@ -95,26 +97,6 @@ const icons = {
   facebook: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>`,
 };
 
-const schemaLocalBusiness = {
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  "name": "DGBACKERY&CAKE",
-  "description": "Tortas personalizadas, pan artesanal y repostería de calidad.",
-  "url": "https://www.dgbakerycake.com",
-  "telephone": "+58-412-8477968",
-  "image": "https://www.dgbakerycake.com/og-image.jpg",
-  "address": { "@type": "PostalAddress", "addressCountry": "VE" },
-  "openingHoursSpecification": [
-    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "08:00", "closes": "18:00" },
-    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "17:00" }
-  ],
-  "priceRange": "$$",
-  "sameAs": [
-    "https://www.instagram.com/dgbackerycake",
-    "https://www.facebook.com/profile.php?id=100090394729895",
-    "https://www.tiktok.com/@dgbackerycake"
-  ]
-};
 ---
 
 <Layout 
@@ -122,7 +104,7 @@ const schemaLocalBusiness = {
 	description="Contáctanos para hacer tu pedido o resolver cualquier duda. Estamos aquí para ayudarte a crear momentos dulces inolvidables."
 >
 	<Fragment slot="head">
-		<script type="application/ld+json" set:html={JSON.stringify(schemaLocalBusiness)} />
+		<script type="application/ld+json" set:html={JSON.stringify(bakeryJsonLd())} />
 	</Fragment>
 	<Header />
 	
@@ -131,10 +113,10 @@ const schemaLocalBusiness = {
 		<section class="pt-32 lg:pt-40 pb-16 lg:pb-24 bg-[#fff8ef]">
 			<div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
 				<div class="max-w-3xl">
-					<span class="category-label text-[#ff6666] mb-4 block">Contacto</span>
+					<span class="category-label text-[#b42318] mb-4 block">Contacto</span>
 					<h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold text-[#1e1b13] mb-6 text-balance">
 						Hablemos de tu 
-						<span class="text-[#ff6666]">idea</span>
+						<span class="text-[#b42318]">idea</span>
 					</h1>
 					<p class="text-lg text-[#50453b] leading-relaxed">
 						Estamos aquí para ayudarte. Cuéntanos qué necesitas y haremos realidad tu idea. Responde rápidamente para atender tus necesidades.
@@ -150,7 +132,7 @@ const schemaLocalBusiness = {
 					
 					<!-- Contact Methods -->
 					<div>
-						<span class="category-label text-[#ff6666] mb-4 block">Información de Contacto</span>
+						<span class="category-label text-[#b42318] mb-4 block">Información de Contacto</span>
 						<h2 class="font-serif text-3xl sm:text-4xl font-semibold text-[#1e1b13] mb-6">
 							Conecta con nosotros
 						</h2>
@@ -162,15 +144,17 @@ const schemaLocalBusiness = {
 									target={method.external ? '_blank' : undefined}
 									rel={method.external ? 'noopener noreferrer' : undefined}
 									class="group flex items-center gap-4 p-5 bg-[#f5edde] border border-[#d4c4b7]/20 transition-transform duration-300 hover:shadow-lg"
+									data-wa-location={method.icon === 'whatsapp' ? 'contacto_metodo' : undefined}
+									data-wa-product=""
 								>
-									<div class={`w-12 h-12 flex items-center justify-center text-white rounded-xl ${method.color} transition-transform duration-300 group-hover:scale-110`}
+									<div class={`w-12 h-12 flex items-center justify-center rounded-xl ${method.color} transition-transform duration-300 group-hover:scale-110`}
 									set:html={icons[method.icon]} />
 									<div class="flex-1">
-										<div class="text-sm text-[#82756a] mb-1">{method.title}</div>
+										<div class="text-sm text-[#5c5148] mb-1">{method.title}</div>
 										<div class="font-semibold text-[#1e1b13]">{method.value}</div>
 										<div class="text-xs text-[#50453b]">{method.subtitle}</div>
 									</div>
-									<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#82756a] transition-transform duration-300 group-hover:translate-x-1">
+									<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#5c5148] transition-transform duration-300 group-hover:translate-x-1">
 										<path d="M5 12h14M12 5l7 7-7 7"/>
 									</svg>
 								</a>
@@ -188,6 +172,7 @@ const schemaLocalBusiness = {
 										rel="noopener noreferrer"
 										class="group w-12 h-12 flex items-center justify-center text-white rounded-xl transition-transform duration-300 hover:scale-110"
 										class:list={[social.color]}
+										aria-label={`${social.title} de DGBACKERY&CAKE (se abre en una pestaña nueva)`}
 										set:html={icons[social.icon]}
 									/>
 								))}
@@ -221,12 +206,12 @@ const schemaLocalBusiness = {
 
 					<!-- Contact Form -->
 					<div class="lg:pl-8">
-						<span class="category-label text-[#ff6666] mb-4 block">Formulario</span>
+						<span class="category-label text-[#b42318] mb-4 block">Formulario</span>
 						<h2 class="font-serif text-3xl sm:text-4xl font-semibold text-[#1e1b13] mb-6">
 							Envíanos un mensaje
 						</h2>
 						
-						<form id="contactForm" class="space-y-6">
+						<form id="contactForm" class="space-y-6" data-wa-number={SITE.whatsapp} data-wa-page="/contacto/">
 							<div class="grid sm:grid-cols-2 gap-6">
 								<div>
 									<label for="name" class="block text-sm font-medium text-[#1e1b13] mb-2">Nombre completo *</label>
@@ -237,7 +222,7 @@ const schemaLocalBusiness = {
 										required
 										autocomplete="name"
 										spellcheck="false"
-										class="w-full px-4 py-3 bg-white border border-[#d4c4b7]/50 text-[#1e1b13] placeholder-[#82756a] focus:outline-none focus:border-[#ff6666] transition-colors rounded-lg"
+										class="w-full px-4 py-3 bg-white border border-[#d4c4b7]/50 text-[#1e1b13] placeholder-[#5c5148] focus:outline-none focus:border-[#ff6666] transition-colors rounded-lg"
 										placeholder="Tu nombre"
 									/>
 								</div>
@@ -250,7 +235,7 @@ const schemaLocalBusiness = {
 										required
 										autocomplete="tel"
 										inputmode="tel"
-										class="w-full px-4 py-3 bg-white border border-[#d4c4b7]/50 text-[#1e1b13] placeholder-[#82756a] focus:outline-none focus:border-[#ff6666] transition-colors rounded-lg"
+										class="w-full px-4 py-3 bg-white border border-[#d4c4b7]/50 text-[#1e1b13] placeholder-[#5c5148] focus:outline-none focus:border-[#ff6666] transition-colors rounded-lg"
 										placeholder="+58 412-XXXXXXX"
 									/>
 								</div>
@@ -279,7 +264,7 @@ const schemaLocalBusiness = {
 									name="message"
 									rows="5"
 									required
-									class="w-full px-4 py-3 bg-white border border-[#d4c4b7]/50 text-[#1e1b13] placeholder-[#82756a] focus:outline-none focus:border-[#ff6666] transition-colors resize-none rounded-lg"
+									class="w-full px-4 py-3 bg-white border border-[#d4c4b7]/50 text-[#1e1b13] placeholder-[#5c5148] focus:outline-none focus:border-[#ff6666] transition-colors resize-none rounded-lg"
 									placeholder="Cuéntanos qué necesitas..."
 								></textarea>
 							</div>
@@ -296,8 +281,8 @@ const schemaLocalBusiness = {
 								</span>
 							</button>
 							
-							<p class="text-sm text-[#82756a]">
-								Al enviar, serás redirigido a WhatsApp. También puedes escribirnos directamente al <a href="https://wa.me/584128477968" target="_blank" rel="noopener noreferrer" class="text-[#ff6666] hover:underline">+58 412-8477968</a>
+							<p class="text-sm text-[#5c5148]">
+								Al enviar, serás redirigido a WhatsApp. También puedes escribirnos directamente al <a href={whatsappHref({ page: '/contacto/' })} target="_blank" rel="noopener noreferrer" class="text-[#b42318] underline underline-offset-2" data-wa-location="contacto_texto" data-wa-product="">+58 412-8477968</a>
 							</p>
 						</form>
 					</div>
@@ -309,9 +294,9 @@ const schemaLocalBusiness = {
 		<section class="section-container bg-[#f5edde]">
 			<div class="max-w-4xl mx-auto px-6 sm:px-8 lg:px-12">
 				<div class="text-center mb-16">
-					<span class="category-label text-[#ff6666] mb-4 block">FAQ</span>
+					<span class="category-label text-[#b42318] mb-4 block">FAQ</span>
 					<h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#1e1b13] mb-4 text-balance">
-						Preguntas <span class="text-[#ff6666]">Frecuentes</span>
+						Preguntas <span class="text-[#b42318]">Frecuentes</span>
 					</h2>
 					<p class="text-[#50453b]">
 						Respuestas a las dudas más comunes
@@ -327,7 +312,7 @@ const schemaLocalBusiness = {
 								aria-controls={`faq-content-${index}`}
 							>
 								<span class="font-serif text-lg font-semibold text-[#1e1b13] pr-4">{item.question}</span>
-								<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="faq-icon flex-shrink-0 text-[#ff6666] transition-transform duration-300" aria-hidden="true">
+								<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="faq-icon flex-shrink-0 text-[#b42318] transition-transform duration-300" aria-hidden="true">
 									<path d="M6 9l6 6 6-6"/>
 								</svg>
 							</button>
@@ -397,18 +382,31 @@ const schemaLocalBusiness = {
 	
 	form?.addEventListener('submit', (e) => {
 		e.preventDefault();
-		
+		if (!(form instanceof HTMLFormElement)) return;
+
 		const formData = new FormData(form);
-		const name = formData.get('name');
-		const phone = formData.get('phone');
-		const subject = formData.get('subject');
-		const message = formData.get('message');
-		
-		const whatsappMessage = `Hola! Mi nombre es ${name}.%0A%0AAsunto: ${subject}%0A%0A${message}%0A%0ATeléfono: ${phone}`;
-		const whatsappUrl = `https://wa.me/584128477968?text=${whatsappMessage}`;
-		
-		window.open(whatsappUrl, '_blank');
-		
+		const name = String(formData.get('name') ?? '');
+		const phone = String(formData.get('phone') ?? '');
+		const subject = String(formData.get('subject') ?? '');
+		const message = String(formData.get('message') ?? '');
+		const page = form.dataset.waPage || '/contacto/';
+		const number = form.dataset.waNumber || '';
+		const text = [
+			`Hola DG Bakery Cake, mi nombre es ${name}.`,
+			`Asunto: ${subject}`,
+			message,
+			`Teléfono: ${phone}`,
+			`Ref: ${page}`,
+		].join('\n');
+
+		const params = { location: 'contacto_form', product: subject };
+		const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
+		if (typeof gtag === 'function') {
+			gtag('event', 'cta_whatsapp_click', params);
+			gtag('event', 'generate_lead', { ...params, lead_source: 'whatsapp' });
+		}
+
+		window.open(`https://wa.me/${number}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
 		form.reset();
 	});
 </script>

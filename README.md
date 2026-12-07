@@ -1,4 +1,19 @@
-# Site public# DGBACKERY&CAKE - Sitio Web de Repostería Artesanal
+# DGBACKERY&CAKE - Sitio Web de Repostería Artesanal
+
+## Publicar una receta nueva cada semana
+
+Las recetas viven en `src/content/recetario/`. Un borrador de estructura, `torta-negra.md`, está con `draft: true`: no sale en el índice, el RSS ni el sitemap. La clienta tiene que reemplazar el texto y la foto; no se publican cantidades de recetas ajenas.
+
+1. Copia `src/content/recetario/torta-negra.md` a `src/content/recetario/<slug>.md`. El nombre del archivo, sin fecha, es la URL: `/recetario/<slug>/`.
+2. Pon la foto al lado, por ejemplo `src/content/recetario/<slug>.jpg`, y enlázala en `heroImage`. El `alt` describe esa foto.
+3. Completa título, descripción, fecha, categoría (`tortas`, `pan`, `pasteles` o `postres`), tiempos en minutos, porciones, dificultad, ingredientes y pasos. La introducción va en el cuerpo Markdown.
+4. Pasa `draft` a `false`. Si `pubDate` es futura, la receta no entra hasta un build de ese día o posterior. `featured: true` la deja como receta de la semana (solo una).
+5. `npm run dev` muestra también los borradores en `/recetario/<slug>/` para revisarlos. El índice y el RSS siguen mostrando solo lo publicado.
+6. Abre un pull request. Revisa la preview de Vercel: la ficha, la imagen al compartir, el botón «Pídela hecha» y que el borrador anterior no aparezca.
+7. El merge lo aprueba Gustavo. Eso es lo que publica. No hay despliegue automático desde este repositorio de trabajo.
+
+`npm run build` vuelve a calcular los hashes de la CSP en `vercel.json`. Si cambian, hay que incluir ese archivo en el mismo commit.
+
 
 Sitio web moderno y optimizado para DGBACKERY&CAKE, un emprendimiento de repostería artesanal especializado en tortas personalizadas, pan fresco y postres de calidad.
 

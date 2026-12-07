@@ -1,0 +1,36 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppFloat from '../components/WhatsAppFloat.astro';
+import WhatsAppLink from '../components/WhatsAppLink.astro';
+---
+
+<Layout
+	title="Página no encontrada - DGBACKERY&CAKE"
+	description="Esa página no existe. Vuelve al inicio, mira el catálogo o escríbenos por WhatsApp."
+>
+	<Header />
+	<main>
+		<section class="pt-32 lg:pt-40 pb-24 bg-[#fff8ef] min-h-[70vh] flex items-center">
+			<div class="max-w-3xl mx-auto px-6 sm:px-8 lg:px-12 text-center">
+				<p class="category-label text-[#b42318] mb-4">Error 404</p>
+				<h1 class="font-serif text-4xl sm:text-5xl font-semibold text-[#1e1b13] mb-6">
+					No encontramos esa página
+				</h1>
+				<p class="text-lg text-[#50453b] mb-10">
+					El enlace puede estar viejo o la dirección está mal escrita. Puedes seguir desde el inicio o escribirnos directo.
+				</p>
+				<div class="flex flex-col sm:flex-row gap-4 justify-center">
+					<a href="/" class="px-8 py-4 bg-[#1e1b13] text-white rounded-full font-semibold">Ir al inicio</a>
+					<a href="/productos/" class="px-8 py-4 bg-white border border-[#1e1b13]/15 text-[#1e1b13] rounded-full font-semibold">Ver productos</a>
+					<WhatsAppLink location="404" class="px-8 py-4 bg-[#ff6666] text-[#1e1b13] rounded-full font-semibold">
+						Escribir por WhatsApp
+					</WhatsAppLink>
+				</div>
+			</div>
+		</section>
+	</main>
+	<Footer />
+	<WhatsAppFloat />
+</Layout>

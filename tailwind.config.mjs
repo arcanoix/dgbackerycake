@@ -43,11 +43,10 @@ export default {
 				},
 			},
 			fontFamily: {
-				serif: ['Noto Serif', 'Georgia', 'serif'],
-				sans: ['Manrope', 'system-ui', 'sans-serif'],
-				// Legacy support
-				display: ['Noto Serif', 'Georgia', 'serif'],
-				body: ['Manrope', 'system-ui', 'sans-serif'],
+				serif: ['Noto Serif', 'Noto Serif Fallback', 'Georgia', 'serif'],
+				sans: ['Manrope', 'Manrope Fallback', 'system-ui', 'sans-serif'],
+				display: ['Noto Serif', 'Noto Serif Fallback', 'Georgia', 'serif'],
+				body: ['Manrope', 'Manrope Fallback', 'system-ui', 'sans-serif'],
 			},
 			spacing: {
 				// Editorial spacing scale

@@ -1,0 +1,35 @@
+---
+import { whatsappHref } from '../lib/whatsapp';
+
+interface Props {
+	location: string;
+	product?: string;
+	page?: string;
+	extra?: string;
+	class?: string;
+	ariaLabel?: string;
+}
+
+const {
+	location,
+	product = '',
+	page = Astro.url.pathname,
+	extra,
+	class: className,
+	ariaLabel,
+} = Astro.props;
+
+const href = whatsappHref({ page, product: product || undefined, extra });
+---
+
+<a
+	href={href}
+	target="_blank"
+	rel="noopener noreferrer"
+	class={className}
+	aria-label={ariaLabel}
+	data-wa-location={location}
+	data-wa-product={product}
+>
+	<slot />
+</a>
