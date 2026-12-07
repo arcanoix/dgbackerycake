@@ -1,9 +1,13 @@
 /*
   Fuentes autoalojadas (subset latino de Fontsource).
-  El fallback usa las métricas del peso que más mueve el layout
-  (Noto Serif 700 en el héroe, Manrope 400 en el cuerpo) ajustadas
-  contra Liberation Serif / Liberation Sans, que es la serif/sans
-  local de este entorno. Así el swap no cambia la altura del bloque.
+  El fallback usa las métricas ajustadas contra Liberation Serif /
+  Liberation Sans, la serif/sans local de este entorno, para que el
+  swap no cambie la altura del bloque.
+
+  Noto Serif 700 (héroe) y Manrope 400 (cuerpo) comparten la cara base.
+  Noto Serif 600, el peso de los títulos, es más ancho: sin una cara
+  propia, «Más que una repostería» cabe en una línea a 412 px con la
+  fallback y pasa a dos al llegar la fuente real.
 */
 
 @font-face {
@@ -12,6 +16,17 @@
 	size-adjust: 102.22%;
 	ascent-override: 104.58%;
 	descent-override: 28.66%;
+	line-gap-override: 0%;
+}
+
+@font-face {
+	font-family: 'Noto Serif Fallback';
+	font-style: normal;
+	font-weight: 600;
+	src: local('Liberation Serif'), local('Times New Roman'), local('Times');
+	size-adjust: 122.66%;
+	ascent-override: 87.15%;
+	descent-override: 23.88%;
 	line-gap-override: 0%;
 }
 
