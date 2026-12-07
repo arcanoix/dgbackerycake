@@ -64,10 +64,39 @@ const imageURL = new URL(image, Astro.site);
 		<link rel="preload" href="/fonts/noto-serif-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
 		<link rel="preload" href="/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
 
-		<!-- gtag en el hilo principal. Partytown reenvía dataLayer.push. -->
+		<!--
+			Cookie de tráfico interno y stub de gtag.
+			La forma del comando está duplicada en src/lib/analytics.ts:
+			gtag.js ignora un Array y también el `arguments` reenviado
+			por Partytown, porque `callee` y `length` no se clonan.
+		-->
 		<script is:inline>
-			window.dataLayer = window.dataLayer || [];
-			window.gtag = function gtag(){dataLayer.push(arguments);};
+			(function () {
+				var name = 'gh_internal';
+				var flag = new URLSearchParams(location.search).get('internal');
+				if (flag === '1') {
+					document.cookie = name + '=1; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
+				} else if (flag === '0') {
+					document.cookie = name + '=; Max-Age=0; Path=/; SameSite=Lax; Secure; Expires=Thu, 01 Jan 1970 00:00:00 GMT';
+				}
+				var internal = document.cookie.split('; ').indexOf(name + '=1') !== -1;
+				document.documentElement.setAttribute('data-gh-internal', internal ? '1' : '0');
+
+				try {
+					if (!sessionStorage.getItem('dg_campaign')) {
+						var utm = new URLSearchParams(location.search).get('utm_campaign') || '';
+						var safe = /^[A-Za-z0-9._~-]{1,80}$/.test(utm) ? utm : '(none)';
+						sessionStorage.setItem('dg_campaign', safe);
+					}
+				} catch (e) {}
+
+				window.dataLayer = window.dataLayer || [];
+				window.gtag = function gtag() {
+					var cmd = { length: arguments.length, callee: 0 };
+					for (var i = 0; i < arguments.length; i++) cmd[i] = arguments[i];
+					dataLayer.push(cmd);
+				};
+			})();
 		</script>
 		
 		<!-- Per-page head injections (Schema markup, etc.) -->
@@ -78,8 +107,23 @@ const imageURL = new URL(image, Astro.site);
 		<script type="text/partytown">
 			window.dataLayer = window.dataLayer || [];
 			function gtag(){dataLayer.push(arguments);}
+			function ghInternal() {
+				var root = document.documentElement;
+				var attr = root && root.getAttribute('data-gh-internal');
+				if (attr === '0') return false;
+				if (attr === '1') return true;
+				var parts = (document.cookie || '').split('; ');
+				for (var i = 0; i < parts.length; i++) {
+					if (parts[i] === 'gh_internal=1') return true;
+				}
+				return false;
+			}
 			gtag('js', new Date());
-			gtag('config', 'G-4HDKR04H89');
+			if (ghInternal()) {
+				gtag('config', 'G-4HDKR04H89', { traffic_type: 'internal' });
+			} else {
+				gtag('config', 'G-4HDKR04H89');
+			}
 		</script>
 	</head>
 	<body>
@@ -127,28 +171,8 @@ const imageURL = new URL(image, Astro.site);
 			}
 		</script>
 		<script>
-			function trackEvent(name: string, params: Record<string, string>) {
-				const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
-				if (typeof gtag === 'function') {
-					gtag('event', name, params);
-					return;
-				}
-				window.dataLayer = window.dataLayer || [];
-				window.dataLayer.push(['event', name, params]);
-			}
-
-			document.addEventListener('click', (event) => {
-				const target = event.target;
-				if (!(target instanceof Element)) return;
-				const link = target.closest('a[data-wa-location]');
-				if (!link) return;
-				const params = {
-					location: link.getAttribute('data-wa-location') || '',
-					product: link.getAttribute('data-wa-product') || '',
-				};
-				trackEvent('cta_whatsapp_click', params);
-				trackEvent('generate_lead', { ...params, lead_source: 'whatsapp' });
-			});
+			import { bindWhatsAppClicks } from '../lib/analytics';
+			bindWhatsAppClicks();
 		</script>
 	</body>
 </html>

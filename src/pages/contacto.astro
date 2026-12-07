@@ -345,6 +345,8 @@ const icons = {
 </style>
 
 <script>
+	import { trackFormLead } from '../lib/analytics';
+
 	// FAQ Accordion
 	const faqItems = document.querySelectorAll('.faq-item');
 	
@@ -396,15 +398,9 @@ const icons = {
 			`Asunto: ${subject}`,
 			message,
 			`Teléfono: ${phone}`,
-			`Ref: ${page}`,
 		].join('\n');
 
-		const params = { location: 'contacto_form', product: subject };
-		const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
-		if (typeof gtag === 'function') {
-			gtag('event', 'cta_whatsapp_click', params);
-			gtag('event', 'generate_lead', { ...params, lead_source: 'whatsapp' });
-		}
+		trackFormLead();
 
 		window.open(`https://wa.me/${number}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
 		form.reset();
