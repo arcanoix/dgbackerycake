@@ -1,0 +1,51 @@
+[
+  {
+    "id": "pan",
+    "ai": true,
+    "alt": "",
+    "width": 716,
+    "height": 621,
+    "sizes": "(min-width:1024px) 240px, 40vw"
+  },
+  {
+    "id": "avena",
+    "ai": true,
+    "alt": "",
+    "width": 618,
+    "height": 432,
+    "sizes": "(min-width:1024px) 190px, 32vw"
+  },
+  {
+    "id": "torta",
+    "ai": true,
+    "alt": "Torta de dos capas con crema y fresas",
+    "width": 576,
+    "height": 565,
+    "sizes": "(min-width:1024px) 384px, 62vw",
+    "lcp": true
+  },
+  {
+    "id": "fresa",
+    "ai": true,
+    "alt": "",
+    "width": 484,
+    "height": 564,
+    "sizes": "(min-width:1024px) 160px, 26vw"
+  },
+  {
+    "id": "galleta",
+    "ai": true,
+    "alt": "",
+    "width": 638,
+    "height": 527,
+    "sizes": "(min-width:1024px) 190px, 30vw"
+  },
+  {
+    "id": "aguacate",
+    "ai": true,
+    "alt": "",
+    "width": 607,
+    "height": 482,
+    "sizes": "(min-width:1024px) 190px, 32vw"
+  }
+]

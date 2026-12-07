@@ -1,5 +1,8 @@
 ---
 import '../styles/fonts.css';
+import '../styles/fase1.css';
+import { HERO_FASE1 } from '../data/flags';
+import { heroVariant } from '../data/hero-meta';
 
 interface Props {
 	title?: string;
@@ -24,9 +27,28 @@ const imageURL = new URL(image, Astro.site);
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang="es" class="no-js" data-hero-variant={HERO_FASE1 ? heroVariant : undefined}>
 	<head>
 		<meta charset="UTF-8" />
+		<script is:inline>
+			document.documentElement.classList.remove('no-js');
+			document.documentElement.classList.add('js');
+			(function () {
+				var lite = false;
+				var save = false;
+				try {
+					var c = navigator.connection;
+					if (c && (c.saveData || c.effectiveType === '2g' || c.effectiveType === 'slow-2g')) {
+						lite = true;
+						save = true;
+					}
+					if (navigator.deviceMemory && navigator.deviceMemory < 4) lite = true;
+					if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) lite = true;
+				} catch (e) {}
+				if (lite) document.documentElement.classList.add('dg-lite');
+				if (save) document.documentElement.classList.add('dg-save-data');
+			})();
+		</script>
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="theme-color" content="#fff8ef" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -127,6 +149,8 @@ const imageURL = new URL(image, Astro.site);
 			}
 		</script>
 		<script>
+			// Envío sin cambios (gtag o dataLayer.push). Otro PR corrige que estos
+			// eventos lleguen a g/collect. Hero y header solo suman ref y hero_variant.
 			function trackEvent(name: string, params: Record<string, string>) {
 				const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
 				if (typeof gtag === 'function') {
@@ -137,17 +161,56 @@ const imageURL = new URL(image, Astro.site);
 				window.dataLayer.push(['event', name, params]);
 			}
 
+			function refFrom(link: Element): string {
+				const explicit = link.getAttribute('data-wa-ref');
+				if (explicit) return explicit;
+				const href = link.getAttribute('href') || '';
+				try {
+					const text = new URL(href, window.location.href).searchParams.get('text') || '';
+					const match = text.match(/Ref:\s*(.+)$/m);
+					return match ? match[1].trim() : '';
+				} catch {
+					return '';
+				}
+			}
+
+			function withVariant(params: Record<string, string>): Record<string, string> {
+				const heroVariant = document.documentElement.getAttribute('data-hero-variant') || '';
+				if (heroVariant) params.hero_variant = heroVariant;
+				return params;
+			}
+
 			document.addEventListener('click', (event) => {
 				const target = event.target;
 				if (!(target instanceof Element)) return;
 				const link = target.closest('a[data-wa-location]');
-				if (!link) return;
-				const params = {
-					location: link.getAttribute('data-wa-location') || '',
-					product: link.getAttribute('data-wa-product') || '',
-				};
-				trackEvent('cta_whatsapp_click', params);
-				trackEvent('generate_lead', { ...params, lead_source: 'whatsapp' });
+				if (link) {
+					const params = withVariant({
+						location: link.getAttribute('data-wa-location') || '',
+						product: link.getAttribute('data-wa-product') || '',
+						ref: refFrom(link),
+					});
+					trackEvent('cta_whatsapp_click', params);
+					trackEvent('generate_lead', { ...params, lead_source: 'whatsapp' });
+					return;
+				}
+				const cta = target.closest('a[data-ga-item]');
+				if (cta) {
+					trackEvent('select_content', withVariant({
+						content_type: 'cta',
+						item_id: cta.getAttribute('data-ga-item') || '',
+						location: cta.getAttribute('data-ga-location') || '',
+					}));
+					return;
+				}
+				// El botón ya actualizó aria-expanded en su propio listener (burbujea después).
+				const menuBtn = target.closest('#menu-btn');
+				const header = document.getElementById('site-header');
+				if (!(menuBtn instanceof HTMLButtonElement) || header?.dataset.bound !== '1') return;
+				trackEvent('select_content', withVariant({
+					content_type: 'menu',
+					item_id: menuBtn.getAttribute('aria-expanded') === 'true' ? 'abrir' : 'cerrar',
+				}));
 			});
 		</script>
 	</body>
@@ -169,6 +232,19 @@ const imageURL = new URL(image, Astro.site);
 			--color-surface-container-highest: #e9e2d3;
 			--color-surface-container-lowest: #ffffff;
 			
+			/* Tokens SPEC §7. El coral #ff6666 no es texto ni fondo de botón con blanco. */
+			--dg-cream: #fff8ef;
+			--dg-sand: #f5edde;
+			--dg-ink: #1e1b13;
+			--dg-text: #50453b;
+			--dg-coral: #ff6666;
+			--dg-gold: #ffcc99;
+			--dg-accent: #b42318;
+			--dg-accent-hover: #8f1b11;
+			--dg-wa: #0f766e;
+			--dg-wa-hover: #0b5c53;
+			--dg-focus: #1e1b13;
+
 			/* Coral de texto AA. El coral de marca #ff6666 se usa en fondos. Ver COLORES_OFICIALES.md */
 			--color-primary: #b42318;
 			--color-primary-container: #ffc8c5;
@@ -374,21 +450,38 @@ const imageURL = new URL(image, Astro.site);
 			scroll-margin-top: 6rem;
 		}
 	
-		/* Scroll-triggered animation classes */
+		/* El estado oculto solo existe con JS. Sin script el contenido sigue visible. */
 		.animate-on-scroll {
+			transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+		}
+
+		.animate-fade {
+			transition: opacity 0.8s ease-out;
+		}
+
+		@media (scripting: enabled) {
+			.animate-on-scroll {
+				opacity: 0;
+				transform: translateY(24px);
+			}
+
+			.animate-fade {
+				opacity: 0;
+			}
+		}
+
+		html.js .animate-on-scroll:not(.is-visible) {
 			opacity: 0;
 			transform: translateY(24px);
-			transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+		}
+
+		html.js .animate-fade:not(.is-visible) {
+			opacity: 0;
 		}
 		
 		.animate-on-scroll.is-visible {
 			opacity: 1;
 			transform: translateY(0);
-		}
-		
-		.animate-fade {
-			opacity: 0;
-			transition: opacity 0.8s ease-out;
 		}
 		
 		.animate-fade.is-visible {
