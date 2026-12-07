@@ -1,0 +1,28 @@
+---
+import WhatsAppLink from './WhatsAppLink.astro';
+import { recipePath, type Recipe } from '../lib/recipes';
+
+interface Props {
+	recipe: Recipe;
+	location: string;
+}
+
+const { recipe, location } = Astro.props;
+const product = recipe.data.relatedProduct || recipe.data.title;
+---
+
+<aside class="bg-white border border-[#e9ddd0] rounded-3xl p-6">
+	<p class="font-serif text-2xl text-[#1e1b13] mb-2">¿Sin tiempo? Pídela hecha</p>
+	<p class="text-[#50453b] text-sm mb-5">
+		El mensaje lleva el nombre de la receta y la referencia de esta página. Fecha, porciones y si es retiro o delivery los confirma la clienta: no los inventamos aquí.
+	</p>
+	<WhatsAppLink
+		location={location}
+		product={product}
+		page={recipePath(recipe)}
+		extra="Vi la receta en la web y quiero pedirla hecha."
+		class="inline-flex w-full items-center justify-center min-h-11 px-5 rounded-full bg-[#075E54] text-white font-semibold"
+	>
+		Pídela hecha por WhatsApp
+	</WhatsAppLink>
+</aside>
