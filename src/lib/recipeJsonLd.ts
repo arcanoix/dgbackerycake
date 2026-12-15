@@ -54,10 +54,10 @@ export function recipeJsonLd(recipe: Recipe, pageUrl: string, imageUrls: string[
 		...(isoDuration(data.prepTime) ? { prepTime: isoDuration(data.prepTime) } : {}),
 		...(isoDuration(data.cookTime) ? { cookTime: isoDuration(data.cookTime) } : {}),
 		...(isoDuration(totalMinutes(data)) ? { totalTime: isoDuration(totalMinutes(data)) } : {}),
-		...(data.servings
-			? { recipeYield: `${data.servings} porciones` }
-			: data.servingsLabel
-				? { recipeYield: data.servingsLabel }
+		...(data.servingsLabel
+			? { recipeYield: data.servingsLabel }
+			: data.servings
+				? { recipeYield: `${data.servings} porciones` }
 				: {}),
 		...(ingredients.length ? { recipeIngredient: ingredients } : {}),
 		...(instructions.length ? { recipeInstructions: instructions } : {}),
