@@ -35,6 +35,7 @@ const PLACEMENTS: Record<string, string> = {
 	recetario_vacio: 'recetario_vacio',
 	recetario_suscripcion: 'recetario_suscripcion',
 	receta_producto: 'receta_producto',
+	receta_articulo: 'receta_articulo',
 	receta_sticky: 'receta_sticky',
 	receta_destacada: 'receta_destacada',
 	'404': '404',

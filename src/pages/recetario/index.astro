@@ -11,6 +11,7 @@ import { CATEGORIES, difficultyLabel, formatMinutes, getPublishedRecipes, recipe
 
 const recipes = await getPublishedRecipes();
 const featured = recipes.find((recipe) => recipe.data.featured) ?? null;
+const listed = featured ? recipes.filter((recipe) => recipe.id !== featured.id) : recipes;
 
 const itemList = recipes.length
 	? {
@@ -42,7 +43,7 @@ const itemList = recipes.length
 			<p class="category-label text-[#b42318] mb-4">Recetario</p>
 			<h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl text-[#1e1b13] mb-4">Una receta nueva cada semana</h1>
 			<p class="max-w-2xl text-lg text-[#50453b] mb-12">
-				Cada semana publicaremos una receta de la casa. El día lo define la pastelería. Mientras llega la primera, puedes encargar por WhatsApp lo que ya está en el catálogo.
+				Cada semana publicamos una receta de la casa. El día lo define la pastelería. Si prefieres no cocinarla, puedes encargarla por WhatsApp.
 			</p>
 
 			<section class="mb-14" aria-labelledby="receta-semana">
@@ -51,7 +52,15 @@ const itemList = recipes.length
 					<article class="grid lg:grid-cols-2 gap-8 bg-white border border-[#e9ddd0] rounded-3xl overflow-hidden">
 						<div class="aspect-[4/3] bg-[#f5edde]">
 							{featured.data.heroImage && (
-								<Image src={featured.data.heroImage} alt={featured.data.heroImageAlt} width={960} height={720} class="w-full h-full object-cover" />
+								<Image
+									src={featured.data.heroImage}
+									alt={featured.data.heroImageAlt}
+									widths={[400, 800, 1200]}
+									sizes="(min-width: 1024px) 600px, calc(100vw - 3rem)"
+									loading="eager"
+									fetchpriority="high"
+									class="w-full h-full object-cover"
+								/>
 							)}
 						</div>
 						<div class="p-6 lg:p-10 flex flex-col">
@@ -102,26 +111,26 @@ const itemList = recipes.length
 				</ChipScroller>
 			</nav>
 
-			{recipes.length > 0 ? (
+			{listed.length > 0 ? (
 				<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-					{recipes.map((recipe) => <RecipeCard recipe={recipe} />)}
+					{listed.map((recipe) => <RecipeCard recipe={recipe} />)}
 				</div>
-			) : (
+			) : featured ? null : (
 				<p class="text-[#50453b]">0 recetas publicadas. Las categorías de arriba quedan preparadas para cuando haya fichas.</p>
 			)}
 
 			<section class="mt-16 bg-[#f5edde] rounded-3xl p-8 lg:p-12" aria-labelledby="suscripcion">
 				<h2 id="suscripcion" class="font-serif text-3xl text-[#1e1b13] mb-3">Recibe la receta de la semana</h2>
 				<p class="text-[#50453b] max-w-2xl mb-6">
-					La lista de correo todavía no está conectada: no guardamos direcciones en este formulario. Si quieres el aviso, escríbenos por WhatsApp y la pastelería decide cómo enviarla.
+					Cuando abramos la lista, te llega la receta de cada semana al correo. Mientras tanto, pídela por WhatsApp.
 				</p>
 				<form class="max-w-xl space-y-4">
 					<label for="newsletter-email" class="block text-sm font-medium text-[#1e1b13]">Correo electrónico</label>
-					<input id="newsletter-email" type="email" disabled placeholder="Pendiente de confirmar con la clienta" class="w-full min-h-11 px-4 rounded-xl border border-[#e9ddd0] bg-white/70 text-[#5c5148]" />
+					<input id="newsletter-email" type="email" disabled placeholder="tu@correo.com" class="w-full min-h-11 px-4 rounded-xl border border-[#e9ddd0] bg-white/70 text-[#5c5148]" />
 					<p class="text-sm text-[#5c5148]">
 						<label class="inline-flex items-start gap-3">
 							<input type="checkbox" disabled class="mt-1" />
-							<span>Acepto recibir el recetario por correo. El aviso de privacidad lo redacta la clienta; este casillero no envía nada.</span>
+							<span>Quiero recibir el recetario por correo cuando la lista esté disponible.</span>
 						</label>
 					</p>
 				</form>

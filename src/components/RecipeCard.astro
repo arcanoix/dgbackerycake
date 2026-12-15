@@ -4,9 +4,11 @@ import { categoryLabel, difficultyLabel, formatMinutes, recipePath, totalMinutes
 
 interface Props {
 	recipe: Recipe;
+	heading?: 'h2' | 'h3';
 }
 
-const { recipe } = Astro.props;
+const { recipe, heading = 'h3' } = Astro.props;
+const Heading = heading;
 const data = recipe.data;
 const href = recipePath(recipe);
 ---
@@ -23,9 +25,9 @@ const href = recipePath(recipe);
 	</a>
 	<div class="p-6 flex flex-col gap-4 flex-1">
 		<p class="category-label text-[#b42318]">{categoryLabel(data.category)}</p>
-		<h3 class="font-serif text-2xl text-[#1e1b13]">
+		<Heading class="font-serif text-2xl text-[#1e1b13]">
 			<a href={href}>{data.title}</a>
-		</h3>
+		</Heading>
 		<p class="text-[#50453b] text-sm">{data.description}</p>
 		<ul class="flex flex-wrap gap-2 text-sm text-[#50453b]">
 			<li class="px-3 py-1 rounded-full bg-[#fff8ef] border border-[#e9ddd0]">{formatMinutes(totalMinutes(data))}</li>

@@ -15,6 +15,11 @@ const recetario = defineCollection({
 			.object({
 				title: z.string().min(1).max(120),
 				description: z.string().min(1).max(300),
+				seoTitle: z.string().min(1).max(70).optional(),
+				photoCredit: z.string().optional(),
+				authorName: z.string().optional(),
+				/** El cuerpo ya trae ingredientes y pasos con el texto aprobado. */
+				fullArticle: z.boolean().default(false),
 				pubDate: z.coerce.date(),
 				updatedDate: z.coerce.date().optional(),
 				draft: z.boolean().default(true),
@@ -41,6 +46,8 @@ const recetario = defineCollection({
 						z.object({
 							title: z.string().optional(),
 							text: z.string().min(1),
+							/** Otra vía del paso anterior, no un paso que se suma. */
+							alternativeToPrevious: z.boolean().default(false),
 						})
 					)
 					.default([]),
