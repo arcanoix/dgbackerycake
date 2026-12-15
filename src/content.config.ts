@@ -46,6 +46,8 @@ const recetario = defineCollection({
 						z.object({
 							title: z.string().optional(),
 							text: z.string().min(1),
+							/** Otra vía del paso anterior, no un paso que se suma. */
+							alternativeToPrevious: z.boolean().default(false),
 						})
 					)
 					.default([]),

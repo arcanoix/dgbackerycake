@@ -57,8 +57,7 @@ ingredients:
       - qty: "125 ml"
         name: "Vino tinto dulce, oporto o brandy"
         note: "½ taza"
-      - qty: "1 unidad"
-        name: "Ralladura de 1 naranja"
+      - name: "Ralladura de 1 naranja"
       - qty: "1 rama pequeña"
         name: "Canela en rama"
       - qty: "3 unidades"
@@ -79,9 +78,9 @@ ingredients:
       - qty: "200 g"
         name: "Papelón rallado o azúcar morena"
         note: "1 taza compacta"
-      - qty: "4 (unos 200 g sin cáscara)"
-        name: "Huevos grandes, a temperatura ambiente"
-        note: "4 unidades"
+      - qty: "4"
+        name: "huevos grandes, a temperatura ambiente"
+        note: "unos 200 g sin cáscara"
       - qty: "280 g"
         name: "Harina de trigo todoterreno"
         note: "2 ¼ tazas"
@@ -109,8 +108,7 @@ ingredients:
       - qty: "1 g"
         name: "Sal"
         note: "¼ cucharadita"
-      - qty: "1 unidad"
-        name: "Ralladura de 1 limón"
+      - name: "Ralladura de 1 limón"
       - qty: "10 ml"
         name: "Esencia de vainilla"
         note: "2 cucharaditas"
@@ -145,14 +143,15 @@ ingredients:
       - qty: "25 g"
         name: "Azúcar glas"
         note: "3 cucharadas"
-      - qty: "40 g de mermelada + 15 ml de agua; o 30 g de azúcar + 30 ml de agua"
-        name: "Mermelada de albaricoque o durazno, para el brillo (o un almíbar ligero)"
-        note: "2 cucharadas de mermelada + 1 cucharada de agua"
+      - qty: "40 g"
+        name: "mermelada de albaricoque o durazno para el brillo, diluida con 15 ml de agua"
+        note: "alternativa: almíbar de 30 g de azúcar y 30 ml de agua"
 steps:
   - title: "Macerado clásico"
-    text: "Macerado clásico. Pica en trozos pequeños las pasas grandes, las ciruelas, las frutas confitadas y las cerezas. Mezcla todo en un frasco de vidrio limpio con el ron, el vino dulce, la ralladura de naranja, la canela en rama y los clavos. Los líquidos deben cubrir la fruta; si no, añade un poco más de ron. Tapa y guarda en la nevera siguiendo el calendario de arriba. Agita una vez al día."
+    text: "Macerado clásico. Pica en trozos pequeños las pasas grandes, las ciruelas, las frutas confitadas y las cerezas. Mezcla todo en un frasco de vidrio limpio con el ron, el vino dulce, la ralladura de naranja, la canela en rama y los clavos. Los líquidos deben cubrir la fruta; si no, añade un poco más de ron. Tapa y guarda en la nevera. Para 13 días de maceración, empieza 17 días antes de servir; para el mínimo de 7 días, empieza 11 días antes. Agita una vez al día. El horneado queda 4 días antes de servir."
   - title: "Macerado exprés"
-    text: "Macerado exprés (si vas con 48 h): sigue la tabla exprés de arriba."
+    alternativeToPrevious: true
+    text: "Macerado exprés, solo si no hiciste el clásico y faltan unas 48 horas para servir. Pon la fruta, el vino, el azúcar y las especias enteras en una olla a fuego bajo hasta que suelte vapor (unos 5 a 8 minutos). Apaga el fuego, aléjala de la llama y entonces añade el ron. Tapa y deja reposar a temperatura ambiente unas 12 a 24 horas. Unas 36 horas antes de servir, cuela la fruta y guarda el líquido, pica o procesa, haz el melado y forra el molde. Unas 28 horas antes, hornea de 1 h 45 min a 2 h 15 min, rocía en caliente con 3 cucharadas de ron y deja enfriar. Unas 20 horas antes, desmolda, envuelve y deja reposar. El día de servir, rocía 1 cucharada de ron, decora y espolvorea el azúcar glas justo antes de servir."
   - title: "Prepara el horno y el molde"
     text: "Prepara el horno y el molde. Calienta el horno a 150 °C (300 °F) con la rejilla en el centro. Engrasa el molde de 24 cm, fórralo en el fondo y en las paredes con papel encerado y, por fuera, envuelve el molde con una tira doble de papel de aluminio o de periódico húmedo atada con pabilo. Esa «chaqueta» protege los bordes del calor."
   - title: "Haz el melado oscuro"
@@ -192,11 +191,13 @@ steps:
 
 ---
 
+import WhatsAppLink from '../../components/WhatsAppLink.astro';
+
 > ⚠️ **Versión base, pendiente de ajustar con la receta de DG Bakery**
 
 ## Intro
 
-Hay olores que dicen «ya es diciembre» antes que el calendario: el de la fruta macerada en ron, el del papelón caramelizándose y el de una torta negra saliendo del horno cuando la casa ya huele a canela y clavo. Esta es **la receta de torta negra navideña** que te voy a enseñar: húmeda, oscura, con ese golpe de ron que se queda en el paladar, y con algo que casi nadie te dice a tiempo: **un calendario día a día** para que llegue lista al 24 de diciembre de 2026, ya sea que tengas dos semanas por delante o apenas dos días.
+Hay olores que dicen «ya es diciembre» antes que el calendario: el de la fruta macerada en ron, el del papelón caramelizándose y el de una torta negra saliendo del horno cuando la casa ya huele a canela y clavo. Esta es **la receta de torta negra navideña** que te voy a enseñar: húmeda, oscura, con ese golpe de ron que se queda en el paladar, y con algo que casi nadie te dice a tiempo: **un calendario día a día** para que llegue lista el día que la vas a servir, ya sea que tengas dos semanas por delante o apenas dos días.
 
 Si eres de los que ya perdió la cuenta de los días, tranquilo: más abajo hay una **versión exprés de 48 horas**.
 
@@ -306,37 +307,37 @@ Estas cantidades alcanzan para una torta de 24 cm. Reserva esta fruta aparte: no
 
 ---
 
-## Calendario de maceración (cuenta regresiva hasta el 24 de diciembre de 2026)
+## Calendario de maceración
 
-El 24 de diciembre de 2026 cae **jueves**. Contando hacia atrás desde esa noche:
+Cuenta hacia atrás desde el día en que la vas a servir. No depende de una fecha del calendario.
 
 ### Plan clásico: 7 días de maceración o más
 
-| Fecha | Faltan | Qué toca |
-|---|---|---|
-| **Lun 7 dic (hoy)** | 17 días | **Plan ideal (13 días de maceración):** pica la fruta, cúbrela con el ron y el vino en un frasco de vidrio con tapa y guárdalo en la nevera. |
-| **Dom 13 dic** | 11 días | **Última fecha para tener 7 días completos de maceración.** Si no empezaste antes, empieza hoy mismo: mismo procedimiento. |
-| Lun 14 – Vie 18 dic | 10 a 6 días | Maceración. Una vez al día, agita o voltea el frasco. Si la fruta quedó sin cubrir, añade un chorrito de ron. |
-| **Sáb 19 dic** | 5 días | Saca la fruta de la nevera y deja que se atempere. Haz el melado oscuro. Cuela la fruta (guarda el líquido). Pica o procesa. Forra el molde. Saca mantequilla y huevos de la nevera. |
-| **Dom 20 dic** | 4 días | **Día de hornear.** Hornea, rocía en caliente con 3 cucharadas de ron, deja enfriar por completo y envuelve. |
-| Lun 21 dic | 3 días | Reposo. No la toques. |
-| **Mar 22 dic** | 2 días | **Primer curado:** rocía 1 a 2 cucharadas de ron y vuelve a envolver. |
-| Mié 23 dic | 1 día | Reposo. Prepara lo de la decoración: cerezas confitadas, fruta confitada, almendras fileteadas y azúcar glas. |
-| **Jue 24 dic** | 0 | Desenvuelve, deja que tome temperatura ambiente una hora, decora con la fruta y las almendras, espolvorea el azúcar glas justo antes de servir y corta con un cuchillo largo y bien afilado. |
+| Cuándo | Qué toca |
+|---|---|
+| **17 días antes de servir** | **Plan ideal (13 días de maceración):** pica la fruta, cúbrela con el ron y el vino en un frasco de vidrio con tapa y guárdalo en la nevera. |
+| **11 días antes de servir** | **Último momento para tener 7 días completos de maceración.** Si no empezaste antes, empieza ese día: mismo procedimiento. |
+| **De 10 a 6 días antes de servir** | Maceración. Una vez al día, agita o voltea el frasco. Si la fruta quedó sin cubrir, añade un chorrito de ron. |
+| **5 días antes de servir** | Saca la fruta de la nevera y deja que se atempere. Haz el melado oscuro. Cuela la fruta (guarda el líquido). Pica o procesa. Forra el molde. Saca mantequilla y huevos de la nevera. |
+| **4 días antes de servir** | **Día de hornear.** Hornea, rocía en caliente con 3 cucharadas de ron, deja enfriar por completo y envuelve. |
+| **3 días antes de servir** | Reposo. No la toques. |
+| **2 días antes de servir** | **Primer curado:** rocía 1 a 2 cucharadas de ron y vuelve a envolver. |
+| **1 día antes de servir** | Reposo. Prepara lo de la decoración: cerezas confitadas, fruta confitada, almendras fileteadas y azúcar glas. |
+| **El día de servir** | Desenvuelve, deja que tome temperatura ambiente una hora, decora con la fruta y las almendras, espolvorea el azúcar glas justo antes de servir y corta con un cuchillo largo y bien afilado. |
 
-> Si macerarás más de 13 días (por ejemplo, ya empezaste en noviembre), nada cambia: el día de hornear se mantiene el domingo 20 de diciembre. Esa es la ventaja de la fruta en ron: aguanta.
+> Si maceras más de 13 días, nada cambia: se hornea 4 días antes de servir. Esa es la ventaja de la fruta en ron: aguanta.
 
 ### Versión exprés de 48 horas (maceración en caliente)
 
-Para quien se acordó tarde. **Fecha límite de arranque: martes 22 de diciembre, a más tardar a las 7 pm.** La fruta no tendrá la profundidad de sabor de las semanas de reposo, pero el calor la hidrata en horas.
+Para quien va justo de tiempo. **Hay que empezar unas 48 horas antes de servir, por la tarde o la noche.** La fruta no tendrá la profundidad de sabor de las semanas de reposo, pero el calor la hidrata en horas.
 
-| Fecha | Faltan | Qué toca |
-|---|---|---|
-| **Mar 22 dic (tarde-noche)** | ~48 h | **Macerado en caliente:** fruta, vino, azúcar y las especias enteras en una olla a fuego bajo hasta que suelte vapor (unos 5 a 8 minutos). **Apaga el fuego**, aléjala de la llama y entonces añade el ron. Tapa y deja reposar a temperatura ambiente toda la noche (unas 12 a 24 h). |
-| **Mié 23 dic (mañana)** | ~36 h | Cuela la fruta (guarda el líquido), pica o procesa, haz el melado, forra el molde. |
-| **Mié 23 dic (tarde)** | ~28 h | **Hornea** (1 h 45 min a 2 h 15 min), rocía en caliente con 3 cucharadas de ron y deja enfriar en el molde hasta la noche. |
-| **Mié 23 dic (noche)** | ~20 h | Desmolda, envuelve bien y deja reposar toda la noche. |
-| **Jue 24 dic** | 0 | Rocía 1 cucharada de ron, decora con la fruta y las almendras, espolvorea el azúcar glas justo antes de servir y corta con cuchillo afilado, de preferencia pasado por agua caliente. |
+| Cuándo | Qué toca |
+|---|---|
+| **Unas 48 horas antes, por la tarde o la noche** | **Macerado en caliente:** fruta, vino, azúcar y las especias enteras en una olla a fuego bajo hasta que suelte vapor (unos 5 a 8 minutos). **Apaga el fuego**, aléjala de la llama y entonces añade el ron. Tapa y deja reposar a temperatura ambiente unas 12 a 24 h. |
+| **Unas 36 horas antes, por la mañana** | Cuela la fruta (guarda el líquido), pica o procesa, haz el melado, forra el molde. |
+| **Unas 28 horas antes, por la tarde** | **Hornea** (1 h 45 min a 2 h 15 min), rocía en caliente con 3 cucharadas de ron y deja enfriar en el molde hasta la noche. |
+| **Unas 20 horas antes, por la noche** | Desmolda, envuelve bien y deja reposar toda la noche. |
+| **El día de servir** | Rocía 1 cucharada de ron, decora con la fruta y las almendras, espolvorea el azúcar glas justo antes de servir y corta con cuchillo afilado, de preferencia pasado por agua caliente. |
 
 **Dos trucos exprés:** (1) en el microondas, la fruta con el líquido 1 minuto (hasta que esté muy caliente), tapada y reposando 1 hora, también la ablanda si estás contra reloj (técnica de King Arthur Baking); (2) deja enfriar la torta exprés por completo antes de cortarla: caliente se desarma.
 
@@ -456,7 +457,7 @@ Esta es la presentación de la foto: la torta, o una porción individual, se cub
 ## Preguntas frecuentes sobre la torta negra
 
 **¿Cuántos días antes debo hacer la torta negra navideña?**
-Lo ideal es macerar la fruta una semana o más y hornear la torta unos 4 días antes del 24. En 2026, el 24 cae jueves: macerar desde el domingo 13 y hornear el domingo 20. Si vas tarde, la versión exprés arranca el martes 22 por la noche.
+Lo ideal es macerar la fruta una semana o más y hornear la torta unos 4 días antes de servir. Si vas tarde, la versión exprés arranca unas 48 horas antes.
 
 **¿Cuáles son los ingredientes de la torta negra?**
 Fruta (pasas, ciruelas, confitadas), ron y vino dulce para macerar, mantequilla, papelón o azúcar morena, huevos, harina, cacao, especias (canela, clavo, nuez moscada, jengibre), melado oscuro de caramelo quemado, ralladura de limón y naranja y vainilla.
@@ -474,7 +475,7 @@ Con la prueba del palillo: clava uno largo en el centro; debe salir limpio o con
 
 ## ¿No tienes tiempo de macerar y hornear?
 
-Si entre el trabajo, la cocina y la cuenta regresiva del 24 se te hace cuesta arriba, la hacemos nosotros. Puedes pedir la torta o la **porción individual para llevar**, en bandeja de aluminio con tapa. **Escríbenos a DG Bakery Cake por WhatsApp:** 👉 [wa.me/584128477968](https://wa.me/584128477968) · **Entrega solo en Valencia, Carabobo.**
+Si entre el trabajo y la cocina se te hace cuesta arriba, la hacemos nosotros. Puedes pedir la torta o la **porción individual para llevar**, en bandeja de aluminio con tapa. **Escríbenos a DG Bakery Cake por WhatsApp:** 👉 <WhatsAppLink location="receta_articulo" sameTab={true} product="torta negra venezolana" page="/recetario/torta-negra-venezolana/" extra="Vi la receta de torta negra en la web y quiero encargar una.">wa.me/584128477968</WhatsAppLink> · **Entrega solo en Valencia, Carabobo.**
 
 ---
 
@@ -490,12 +491,9 @@ Consultadas para el contexto histórico y las técnicas (el texto está redactad
 6. King Arthur Baking, «Everyone's Favorite Fruitcake» (maceración rápida en microondas y conservación): https://www.kingarthurbaking.com/recipes/everyones-favorite-fruitcake-recipe
 7. The Spruce Eats, «Storing Fruitcakes for Optimal Freshness»: https://www.thespruceeats.com/fruitcake-storage-1807766
 
-*Notas de verificación: el dato del arribo de los inmigrantes galeses en 1865 y las hipótesis galesa, portuguesa y caribeña vienen de las fuentes 1 y 3; la fuente 1 dice expresamente que no hay certeza sobre cómo llegó la receta a Venezuela. La fuente 2 describe las sustituciones venezolanas (papelón/azúcar morena, ron, chocolate).*
 
 ---
 
 ## Créditos de la foto
 
 - **Foto: DG Bakery Cake**
-- Archivo original (sin retocar): `foto-dgbakery-original.jpg`
-- Versión web (recorte y exposición leves): `foto-web.webp`

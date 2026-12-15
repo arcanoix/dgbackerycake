@@ -30,14 +30,22 @@ const canonical = new URL(pagePath, Astro.site).href;
 const others = (await getPublishedRecipes()).filter((item) => item.id !== recipe.id).slice(0, 3);
 
 let ogImage = '/og-image.jpg';
-let schemaImageUrl = new URL('/og-image.jpg', Astro.site).href;
+const schemaImageUrls: string[] = [];
 if (data.heroImage) {
-	const rendered = await getImage({ src: data.heroImage, width: 1200, height: 630, format: 'jpg' });
+	const rendered = await getImage({ src: data.heroImage, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 	ogImage = rendered.src;
 	const hero = await getImage({ src: data.heroImage });
-	schemaImageUrl = new URL(hero.src, Astro.site).href;
+	const square = await getImage({ src: data.heroImage, width: 1200, height: 1200, fit: 'cover', format: 'jpg' });
+	const fourThree = await getImage({ src: data.heroImage, width: 1200, height: 900, fit: 'cover', format: 'jpg' });
+	const wide = await getImage({ src: data.heroImage, width: 1200, height: 675, fit: 'cover', format: 'jpg' });
+	schemaImageUrls.push(
+		new URL(hero.src, Astro.site).href,
+		new URL(square.src, Astro.site).href,
+		new URL(fourThree.src, Astro.site).href,
+		new URL(wide.src, Astro.site).href,
+	);
 }
-const jsonLd = recipeJsonLd(recipe, canonical, [schemaImageUrl]);
+const jsonLd = recipeJsonLd(recipe, canonical, schemaImageUrls);
 const crumbs = {
 	'@context': 'https://schema.org',
 	'@type': 'BreadcrumbList',
@@ -93,6 +101,8 @@ const crumbs = {
 					<Image
 						src={data.heroImage}
 						alt={data.heroImageAlt}
+						widths={[400, 800, 1200]}
+						sizes="(min-width: 1280px) 1184px, calc(100vw - 3rem)"
 						loading="eager"
 						fetchpriority="high"
 						class="w-full h-auto"
