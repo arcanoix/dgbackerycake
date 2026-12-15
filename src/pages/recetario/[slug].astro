@@ -82,38 +82,44 @@ const crumbs = {
 				<span>{data.title}</span>
 			</nav>
 
-			<p class="category-label text-[#b42318] mb-3">
-				{categoryLabel(data.category)}
-				{data.featured ? ' · Receta de la semana' : ''}
-				{' · '}
-				{data.pubDate.toLocaleDateString('es-VE', { day: 'numeric', month: 'long', year: 'numeric' })}
-			</p>
-			<h1 class="font-serif text-4xl sm:text-5xl text-[#1e1b13] max-w-3xl mb-4">{data.title}</h1>
-			<p class="text-lg text-[#50453b] max-w-2xl mb-6">{data.description}</p>
-			<div class="flex flex-wrap gap-3 mb-8 no-print">
-				<a href="#ingredientes" class="inline-flex items-center min-h-11 px-4 rounded-full border border-[#1e1b13] font-semibold">Ir a ingredientes</a>
-				<button type="button" id="print-recipe" class="inline-flex items-center min-h-11 px-4 rounded-full border border-[#e9ddd0] font-semibold">Imprimir</button>
-				<button type="button" id="share-recipe" class="inline-flex items-center min-h-11 px-4 rounded-full border border-[#e9ddd0] font-semibold">Compartir</button>
-			</div>
+			<div class="grid lg:grid-cols-[minmax(0,1fr)_440px] gap-8 lg:gap-12 items-center mb-10">
+				<div>
+					<p class="category-label text-[#b42318] mb-3">
+						{categoryLabel(data.category)}
+						{data.featured ? ' · Receta de la semana' : ''}
+						{' · '}
+						{data.pubDate.toLocaleDateString('es-VE', { day: 'numeric', month: 'long', year: 'numeric' })}
+					</p>
+					<h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#1e1b13] max-w-2xl mb-4 leading-tight">{data.title}</h1>
+					<p class="text-lg text-[#50453b] max-w-2xl mb-6">{data.description}</p>
+					<div class="flex flex-wrap gap-3 no-print">
+						<a href="#ingredientes" class="inline-flex items-center min-h-11 px-4 rounded-full border border-[#1e1b13] font-semibold">Ir a ingredientes</a>
+						<button type="button" id="print-recipe" class="inline-flex items-center min-h-11 px-4 rounded-full border border-[#e9ddd0] font-semibold">Imprimir</button>
+						<button type="button" id="share-recipe" class="inline-flex items-center min-h-11 px-4 rounded-full border border-[#e9ddd0] font-semibold">Compartir</button>
+					</div>
+				</div>
 
-			<div class="bg-[#f5edde] rounded-3xl overflow-hidden mb-3">
-				{data.heroImage ? (
-					<Image
-						src={data.heroImage}
-						alt={data.heroImageAlt}
-						widths={[400, 800, 1200]}
-						sizes="(min-width: 1280px) 1184px, calc(100vw - 3rem)"
-						loading="eager"
-						fetchpriority="high"
-						class="w-full h-auto"
-					/>
-				) : (
-					<div class="aspect-[16/9] flex items-center justify-center text-[#b42318] font-semibold px-6 text-center">[Foto pendiente de la clienta]</div>
-				)}
+				<figure class="w-full max-w-md mx-auto lg:max-w-none">
+					<div class="aspect-[5/4] bg-[#f5edde] rounded-3xl overflow-hidden border border-[#e9ddd0] shadow-[0_20px_50px_-28px_rgba(30,27,19,0.28)]">
+						{data.heroImage ? (
+							<Image
+								src={data.heroImage}
+								alt={data.heroImageAlt}
+								widths={[400, 640, 880, 1200]}
+								sizes="(min-width: 1024px) 440px, (min-width: 640px) 448px, calc(100vw - 3rem)"
+								loading="eager"
+								fetchpriority="high"
+								class="w-full h-full object-cover object-center"
+							/>
+						) : (
+							<div class="w-full h-full flex items-center justify-center text-[#b42318] font-semibold px-6 text-center">[Foto pendiente de la clienta]</div>
+						)}
+					</div>
+					{data.photoCredit && (
+						<figcaption class="text-sm text-[#50453b] italic mt-2.5 text-center lg:text-right">{data.photoCredit}</figcaption>
+					)}
+				</figure>
 			</div>
-			{data.photoCredit && (
-				<p class="text-sm text-[#50453b] italic mb-8">{data.photoCredit}</p>
-			)}
 
 			<dl class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-12">
 				<div class="bg-white rounded-2xl p-4 border border-[#e9ddd0]">
