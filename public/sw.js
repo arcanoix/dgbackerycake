@@ -34,6 +34,7 @@ self.addEventListener('fetch', (event) => {
 	}
 
 	if (url.origin !== self.location.origin) return;
+	if (url.pathname.startsWith('/api/')) return;
 	if (url.pathname.startsWith('/~partytown/')) return;
 	if (url.pathname === '/sw.js') return;
 	/* Secuencias y video de escenas futuras: no se guardan enteros.

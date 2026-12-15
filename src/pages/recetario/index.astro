@@ -122,24 +122,115 @@ const itemList = recipes.length
 			<section class="mt-16 bg-[#f5edde] rounded-3xl p-8 lg:p-12" aria-labelledby="suscripcion">
 				<h2 id="suscripcion" class="font-serif text-3xl text-[#1e1b13] mb-3">Recibe la receta de la semana</h2>
 				<p class="text-[#50453b] max-w-2xl mb-6">
-					Cuando abramos la lista, te llega la receta de cada semana al correo. Mientras tanto, pídela por WhatsApp.
+					Déjanos tu correo y te enviamos la receta de la semana desde <span class="font-medium text-[#1e1b13]">recetario@dgbakerycake.com</span>. Si prefieres, también puedes pedirla por WhatsApp.
 				</p>
-				<form class="max-w-xl space-y-4">
-					<label for="newsletter-email" class="block text-sm font-medium text-[#1e1b13]">Correo electrónico</label>
-					<input id="newsletter-email" type="email" disabled placeholder="tu@correo.com" class="w-full min-h-11 px-4 rounded-xl border border-[#e9ddd0] bg-white/70 text-[#5c5148]" />
-					<p class="text-sm text-[#5c5148]">
+				<form
+					id="recetario-subscribe-form"
+					class="max-w-xl space-y-4"
+					data-recipe-title={featured?.data.title ?? ''}
+					data-recipe-url={featured ? recipePath(featured) : ''}
+				>
+					<div>
+						<label for="newsletter-email" class="block text-sm font-medium text-[#1e1b13] mb-2">Correo electrónico</label>
+						<input
+							id="newsletter-email"
+							name="email"
+							type="email"
+							required
+							autocomplete="email"
+							placeholder="tu@correo.com"
+							class="w-full min-h-11 px-4 rounded-xl border border-[#e9ddd0] bg-white text-[#1e1b13] placeholder:text-[#5c5148]"
+						/>
+					</div>
+					<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
+					<p class="text-sm text-[#50453b]">
 						<label class="inline-flex items-start gap-3">
-							<input type="checkbox" disabled class="mt-1" />
-							<span>Quiero recibir el recetario por correo cuando la lista esté disponible.</span>
+							<input id="newsletter-consent" name="consent" type="checkbox" required class="mt-1 h-4 w-4 accent-[#b42318]" />
+							<span>Quiero recibir el recetario de DGBACKERY&amp;CAKE por correo electrónico.</span>
 						</label>
 					</p>
+					<div class="flex flex-col sm:flex-row gap-3 pt-1">
+						<button
+							type="submit"
+							id="recetario-subscribe-submit"
+							class="inline-flex items-center justify-center min-h-11 px-6 rounded-full bg-[#1e1b13] text-white font-semibold hover:bg-[#343026] transition-colors disabled:opacity-60"
+						>
+							Recibir recetario por correo
+						</button>
+						<WhatsAppLink location="recetario_suscripcion" page="/recetario/" extra="Quiero recibir la receta de la semana." class="inline-flex items-center justify-center min-h-11 px-6 rounded-full bg-[#075E54] text-white font-semibold text-center">
+							Recibirla por WhatsApp
+						</WhatsAppLink>
+					</div>
+					<p id="recetario-subscribe-status" role="status" aria-live="polite" class="text-sm font-medium hidden"></p>
 				</form>
-				<WhatsAppLink location="recetario_suscripcion" page="/recetario/" extra="Quiero recibir la receta de la semana." class="mt-4 inline-flex items-center justify-center min-h-11 px-6 rounded-full bg-[#075E54] text-white font-semibold">
-					Recibirla por WhatsApp
-				</WhatsAppLink>
 			</section>
 		</div>
 	</main>
 	<Footer />
 	<WhatsAppFloat />
 </Layout>
+
+<script>
+	const form = document.getElementById('recetario-subscribe-form');
+	const submitBtn = document.getElementById('recetario-subscribe-submit');
+	const statusEl = document.getElementById('recetario-subscribe-status');
+
+	if (form instanceof HTMLFormElement && submitBtn instanceof HTMLButtonElement && statusEl) {
+		const defaultLabel = submitBtn.textContent?.trim() || 'Recibir recetario por correo';
+
+		const showStatus = (message: string, isError: boolean) => {
+			statusEl.textContent = message;
+			statusEl.classList.remove('hidden', 'text-[#b42318]', 'text-[#075E54]');
+			statusEl.classList.add(isError ? 'text-[#b42318]' : 'text-[#075E54]');
+		};
+
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			const formData = new FormData(form);
+			const email = String(formData.get('email') ?? '').trim();
+			const consent = formData.get('consent') === 'on';
+			const website = String(formData.get('website') ?? '');
+
+			submitBtn.disabled = true;
+			submitBtn.textContent = 'Enviando...';
+
+			try {
+				const response = await fetch('/api/recetario-subscribe/', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						email,
+						consent,
+						website,
+						recipeTitle: form.dataset.recipeTitle || '',
+						recipeUrl: form.dataset.recipeUrl || '',
+					}),
+				});
+				const data = (await response.json().catch(() => ({}))) as {
+					ok?: boolean;
+					message?: string;
+					error?: string;
+				};
+
+				if (!response.ok || !data.ok) {
+					showStatus(
+						data.error || 'No pudimos completar la suscripción. Intenta de nuevo.',
+						true
+					);
+					return;
+				}
+
+				showStatus(
+					data.message || '¡Listo! Revisa tu correo (de recetario@dgbakerycake.com).',
+					false
+				);
+				form.reset();
+			} catch {
+				showStatus('Error de conexión. Intenta de nuevo o pídelo por WhatsApp.', true);
+			} finally {
+				submitBtn.disabled = false;
+				submitBtn.textContent = defaultLabel;
+			}
+		});
+	}
+</script>
