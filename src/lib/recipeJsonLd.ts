@@ -22,7 +22,12 @@ export function recipeJsonLd(recipe: Recipe, pageUrl: string, imageUrls: string[
 		...(imageUrls.length ? { image: imageUrls } : {}),
 		author: {
 			'@type': 'Organization',
-			name: SITE.name,
+			name: data.authorName || SITE.name,
+			url: SITE.url,
+		},
+		publisher: {
+			'@type': 'Organization',
+			name: data.authorName || SITE.name,
 			url: SITE.url,
 		},
 		datePublished: data.pubDate.toISOString().slice(0, 10),

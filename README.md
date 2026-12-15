@@ -2,7 +2,7 @@
 
 ## Publicar una receta nueva cada semana
 
-Las recetas viven en `src/content/recetario/`. Un borrador de estructura, `torta-negra.md`, está con `draft: true`: no sale en el índice, el RSS ni el sitemap. La clienta tiene que reemplazar el texto y la foto; no se publican cantidades de recetas ajenas.
+Las recetas viven en `src/content/recetario/`. La publicada es `torta-negra-venezolana.md` (`draft: false`, slug `torta-negra-venezolana`). El borrador de estructura `torta-negra.md` sigue con `draft: true` y no sale en el índice, el RSS ni el sitemap. No se publican cantidades de recetas que la clienta no haya aprobado.
 
 1. Copia `src/content/recetario/torta-negra.md` a `src/content/recetario/<slug>.md`. El nombre del archivo, sin fecha, es la URL: `/recetario/<slug>/`.
 2. Pon la foto al lado, por ejemplo `src/content/recetario/<slug>.jpg`, y enlázala en `heroImage`. El `alt` describe esa foto.
