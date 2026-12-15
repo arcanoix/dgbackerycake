@@ -40,6 +40,8 @@ const recetario = defineCollection({
 					.optional(),
 				servings: z.number().int().nonnegative(),
 				servingsLabel: z.string().optional(),
+				/** Tamaño del molde, aparte de las porciones. */
+				mold: z.string().optional(),
 				heroImage: image().optional(),
 				heroImageAlt: z.string().default('[Foto pendiente de la clienta]'),
 				ingredients: z

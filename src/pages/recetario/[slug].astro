@@ -142,7 +142,10 @@ const crumbs = {
 				))}
 				<div class="bg-white rounded-2xl p-4 border border-[#e9ddd0]">
 					<dt class="text-xs uppercase tracking-wider text-[#5c5148]">Porciones</dt>
-					<dd class="font-serif text-xl text-[#1e1b13]">{data.servingsLabel || (data.servings ? String(data.servings) : '—')}</dd>
+					<dd class="font-serif text-xl text-[#1e1b13]">
+						{data.servingsLabel || (data.servings ? String(data.servings) : '—')}
+						{data.mold && <span class="block mt-1 font-sans text-sm font-normal leading-snug text-[#50453b]">{data.mold}</span>}
+					</dd>
 				</div>
 				<div class="bg-white rounded-2xl p-4 border border-[#e9ddd0] col-span-2 lg:col-span-1">
 					<dt class="text-xs uppercase tracking-wider text-[#5c5148]">Dificultad</dt>
