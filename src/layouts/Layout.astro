@@ -91,9 +91,14 @@ const imageURL = new URL(image, Astro.site);
 			La forma del comando está duplicada en src/lib/analytics.ts:
 			gtag.js ignora un Array y también el `arguments` reenviado
 			por Partytown, porque `callee` y `length` no se clonan.
+			GA4 solo corre en www.dgbakerycake.com y dgbakerycake.com.
 		-->
 		<script is:inline>
 			(function () {
+				var gaHost = location.hostname;
+				var gaEnabled = gaHost === 'www.dgbakerycake.com' || gaHost === 'dgbakerycake.com';
+				document.documentElement.setAttribute('data-ga-enabled', gaEnabled ? '1' : '0');
+
 				var name = 'gh_internal';
 				var flag = new URLSearchParams(location.search).get('internal');
 				if (flag === '1') {
@@ -114,6 +119,7 @@ const imageURL = new URL(image, Astro.site);
 
 				window.dataLayer = window.dataLayer || [];
 				window.gtag = function gtag() {
+					if (!gaEnabled) return;
 					var cmd = { length: arguments.length, callee: 0 };
 					for (var i = 0; i < arguments.length; i++) cmd[i] = arguments[i];
 					dataLayer.push(cmd);
@@ -125,10 +131,14 @@ const imageURL = new URL(image, Astro.site);
 		<slot name="head" />
 		
 		<!-- Google tag (gtag.js) -->
-		<script type="text/partytown" async src="https://www.googletagmanager.com/gtag/js?id=G-4HDKR04H89"></script>
-		<script type="text/partytown">
+		<script type="text/partytown" data-ga4 async src="https://www.googletagmanager.com/gtag/js?id=G-4HDKR04H89"></script>
+		<script type="text/partytown" data-ga4>
 			window.dataLayer = window.dataLayer || [];
 			function gtag(){dataLayer.push(arguments);}
+			function gaProductionHost() {
+				var host = location.hostname;
+				return host === 'www.dgbakerycake.com' || host === 'dgbakerycake.com';
+			}
 			function ghInternal() {
 				var root = document.documentElement;
 				var attr = root && root.getAttribute('data-gh-internal');
@@ -140,12 +150,27 @@ const imageURL = new URL(image, Astro.site);
 				}
 				return false;
 			}
-			gtag('js', new Date());
-			if (ghInternal()) {
-				gtag('config', 'G-4HDKR04H89', { traffic_type: 'internal' });
-			} else {
-				gtag('config', 'G-4HDKR04H89');
+			if (gaProductionHost()) {
+				gtag('js', new Date());
+				if (ghInternal()) {
+					gtag('config', 'G-4HDKR04H89', { traffic_type: 'internal' });
+				} else {
+					gtag('config', 'G-4HDKR04H89');
+				}
 			}
+		</script>
+		<!--
+			Partytown escanea type=text/partytown en DOMContentLoaded.
+			Fuera de producción se cambia el type antes de ese barrido
+			para que no cargue gtag/js ni ejecute gtag('config').
+		-->
+		<script is:inline>
+			(function () {
+				var host = location.hostname;
+				if (host === 'www.dgbakerycake.com' || host === 'dgbakerycake.com') return;
+				var nodes = document.querySelectorAll('script[data-ga4]');
+				for (var i = 0; i < nodes.length; i++) nodes[i].type = 'text/plain';
+			})();
 		</script>
 	</head>
 	<body>
