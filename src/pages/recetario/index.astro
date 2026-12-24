@@ -122,7 +122,7 @@ const itemList = recipes.length
 			<section class="mt-16 bg-[#f5edde] rounded-3xl p-8 lg:p-12" aria-labelledby="suscripcion">
 				<h2 id="suscripcion" class="font-serif text-3xl text-[#1e1b13] mb-3">Recibe la receta de la semana</h2>
 				<p class="text-[#50453b] max-w-2xl mb-6">
-					Déjanos tu correo y te enviamos la receta de la semana desde <span class="font-medium text-[#1e1b13]">recetario@dgbakerycake.com</span>. Si prefieres, también puedes pedirla por WhatsApp.
+					Déjanos tu correo y recibe cada nueva receta de la pastelería directamente en tu bandeja desde <span class="font-medium text-[#1e1b13]">recetario@dgbakerycake.com</span>.
 				</p>
 				<form
 					id="recetario-subscribe-form"
@@ -146,20 +146,17 @@ const itemList = recipes.length
 					<p class="text-sm text-[#50453b]">
 						<label class="inline-flex items-start gap-3">
 							<input id="newsletter-consent" name="consent" type="checkbox" required class="mt-1 h-4 w-4 accent-[#b42318]" />
-							<span>Quiero recibir el recetario de DGBACKERY&amp;CAKE por correo electrónico.</span>
+							<span>Quiero recibir cada nuevo recetario de DGBACKERY&amp;CAKE por correo electrónico.</span>
 						</label>
 					</p>
-					<div class="flex flex-col sm:flex-row gap-3 pt-1">
+					<div class="pt-1">
 						<button
 							type="submit"
 							id="recetario-subscribe-submit"
 							class="inline-flex items-center justify-center min-h-11 px-6 rounded-full bg-[#1e1b13] text-white font-semibold hover:bg-[#343026] transition-colors disabled:opacity-60"
 						>
-							Recibir recetario por correo
+							Suscribirme por correo
 						</button>
-						<WhatsAppLink location="recetario_suscripcion" page="/recetario/" extra="Quiero recibir la receta de la semana." class="inline-flex items-center justify-center min-h-11 px-6 rounded-full bg-[#075E54] text-white font-semibold text-center">
-							Recibirla por WhatsApp
-						</WhatsAppLink>
 					</div>
 					<p id="recetario-subscribe-status" role="status" aria-live="polite" class="text-sm font-medium hidden"></p>
 				</form>
@@ -176,7 +173,7 @@ const itemList = recipes.length
 	const statusEl = document.getElementById('recetario-subscribe-status');
 
 	if (form instanceof HTMLFormElement && submitBtn instanceof HTMLButtonElement && statusEl) {
-		const defaultLabel = submitBtn.textContent?.trim() || 'Recibir recetario por correo';
+		const defaultLabel = submitBtn.textContent?.trim() || 'Suscribirme por correo';
 
 		const showStatus = (message: string, isError: boolean) => {
 			statusEl.textContent = message;

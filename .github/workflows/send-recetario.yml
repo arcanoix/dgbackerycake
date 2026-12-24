@@ -1,0 +1,35 @@
+name: Enviar recetario por Resend al publicar
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/content/recetario/**'
+
+jobs:
+  send-recetario:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Enviar receta recién publicada a suscriptores
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM_EMAIL: ${{ vars.RESEND_FROM_EMAIL }}
+          RESEND_REPLY_TO: ${{ vars.RESEND_REPLY_TO }}
+          RESEND_SEGMENT_ID: ${{ vars.RESEND_SEGMENT_ID }}
+        run: |
+          if [ -z "$RESEND_API_KEY" ]; then
+            echo "RESEND_API_KEY no está configurado en GitHub Secrets; omitiendo envío automático."
+            exit 0
+          fi
+          node scripts/send-recetario.mjs --auto --before "${{ github.event.before }}" --head "${{ github.sha }}"

@@ -8,6 +8,7 @@
     "brand-assets": "node scripts/generate-brand-assets.mjs",
     "preview": "astro preview",
     "test": "node --test src/lib/ai-hero-guard.test.mjs src/lib/recetario-email.test.mjs",
+    "send-recetario": "node scripts/send-recetario.mjs",
     "astro": "astro"
   },
   "dependencies": {
