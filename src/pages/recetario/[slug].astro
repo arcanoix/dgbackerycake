@@ -171,12 +171,7 @@ const crumbs = {
 						)}
 					</div>
 					{data.photoCredit && (
-						<figcaption class="text-sm text-[#50453b] italic mt-2.5 text-center lg:text-right">
-							{data.photoCredit}
-							{lowResHero && heroNativeW && heroNativeH && (
-								<span class="block not-italic mt-1">Foto referencial de baja resolución ({heroNativeW}×{heroNativeH} px), extraída del PDF. Pendiente el original en alta resolución.</span>
-							)}
-						</figcaption>
+						<figcaption class="text-sm text-[#50453b] italic mt-2.5 text-center lg:text-right">{data.photoCredit}</figcaption>
 					)}
 				</figure>
 			</div>
