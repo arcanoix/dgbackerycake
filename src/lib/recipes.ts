@@ -71,3 +71,47 @@ export async function getRecipePaths(now = new Date()) {
 export function recipePath(recipe: Recipe) {
 	return `/recetario/${recipe.id}/`;
 }
+
+export type HeroFocus = Recipe['data']['heroFocus'];
+
+/**
+ * Clases de object-position. `bottom` usa 72 % porque un recorte al ras
+ * inferior, en fotos verticales con producto al centro, corta el pan.
+ */
+export function heroFocusObjectClass(focus: HeroFocus | undefined, fallback: 'top' | 'center' | 'none' = 'top') {
+	if (focus === 'bottom') return 'object-[50%_72%]';
+	if (focus === 'center') return 'object-center';
+	if (fallback === 'none') return '';
+	if (fallback === 'center') return 'object-center';
+	return 'object-top';
+}
+
+/**
+ * Sharp solo admite gravedades nombradas. En recortes apaisados de una
+ * foto vertical, `south` corta el producto; `centre` lo deja a la vista.
+ * En recorte cuadrado, `south` sí conserva el pan.
+ */
+export function heroFocusSharpPosition(focus: HeroFocus | undefined, width?: number, height?: number) {
+	if (focus === 'center') return 'centre';
+	if (focus === 'bottom') {
+		const aspect = width && height ? width / height : 1;
+		return aspect >= 1.15 ? 'centre' : 'south';
+	}
+	return 'north';
+}
+
+/** Recorte cover sin superar el ancho ni el alto nativos (evita ampliar 384 px a 1200). */
+export function recipeCoverSize(srcW: number, srcH: number, targetW: number, targetH: number) {
+	const aspect = targetW / targetH;
+	let width = Math.min(targetW, srcW);
+	let height = Math.round(width / aspect);
+	if (height > srcH) {
+		height = srcH;
+		width = Math.round(height * aspect);
+	}
+	return { width: Math.max(1, width), height: Math.max(1, height) };
+}
+
+export function isLowResHero(image: { width: number } | undefined) {
+	return Boolean(image && image.width < 640);
+}
