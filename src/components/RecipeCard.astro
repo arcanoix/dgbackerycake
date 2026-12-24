@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { categoryLabel, difficultyLabel, formatMinutes, recipePath, totalMinutes, type Recipe } from '../lib/recipes';
+import { categoryLabel, difficultyLabel, formatMinutes, heroFocusObjectClass, recipePath, totalMinutes, type Recipe } from '../lib/recipes';
 
 interface Props {
 	recipe: Recipe;
@@ -11,13 +11,22 @@ const { recipe, heading = 'h3' } = Astro.props;
 const Heading = heading;
 const data = recipe.data;
 const href = recipePath(recipe);
+const focusClass = heroFocusObjectClass(data.heroFocus, data.heroFocus === 'top' ? 'none' : 'center');
+const cardW = data.heroImage ? Math.min(800, data.heroImage.width) : 800;
+const cardH = Math.round((cardW * 600) / 800);
 ---
 
 <article class="bg-white border border-[#e9ddd0] rounded-3xl overflow-hidden flex flex-col" data-recipe-card data-category={data.category} data-difficulty={data.difficulty} data-minutes={totalMinutes(data)}>
 	<a href={href} class="block">
 		<div class="aspect-[4/3] bg-[#f5edde] overflow-hidden">
 			{data.heroImage ? (
-				<Image src={data.heroImage} alt={data.heroImageAlt} width={800} height={600} class="w-full h-full object-cover" />
+				<Image
+					src={data.heroImage}
+					alt={data.heroImageAlt}
+					width={cardW}
+					height={cardH}
+					class:list={['w-full h-full object-cover', focusClass]}
+				/>
 			) : (
 				<div class="w-full h-full flex items-center justify-center text-center px-6 text-[#b42318] font-semibold">[Foto pendiente de la clienta]</div>
 			)}

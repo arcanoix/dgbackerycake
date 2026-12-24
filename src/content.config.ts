@@ -29,10 +29,26 @@ const recetario = defineCollection({
 				prepTime: z.number().int().nonnegative(),
 				cookTime: z.number().int().nonnegative(),
 				restTime: z.number().int().nonnegative().optional(),
+				/** Esperas que no entran en el tiempo de trabajo. */
+				waits: z
+					.array(
+						z.object({
+							label: z.string().min(1),
+							text: z.string().min(1),
+						})
+					)
+					.optional(),
 				servings: z.number().int().nonnegative(),
 				servingsLabel: z.string().optional(),
+				/** Tamaño del molde, aparte de las porciones. */
+				mold: z.string().optional(),
 				heroImage: image().optional(),
 				heroImageAlt: z.string().default('[Foto pendiente de la clienta]'),
+				/**
+				 * Recorte del hero, tarjetas y OG. El default `top` conserva
+				 * el encuadre actual de las recetas que no declaran el campo.
+				 */
+				heroFocus: z.enum(['top', 'center', 'bottom']).default('top'),
 				ingredients: z
 					.array(
 						z.object({
