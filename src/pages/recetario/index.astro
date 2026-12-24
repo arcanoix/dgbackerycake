@@ -7,11 +7,14 @@ import WhatsAppLink from '../../components/WhatsAppLink.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
 import ChipScroller from '../../components/ChipScroller.astro';
 import { Image } from 'astro:assets';
-import { CATEGORIES, difficultyLabel, formatMinutes, getPublishedRecipes, recipePath, totalMinutes } from '../../lib/recipes';
+import { CATEGORIES, difficultyLabel, formatMinutes, getPublishedRecipes, heroFocusObjectClass, isLowResHero, recipePath, totalMinutes } from '../../lib/recipes';
 
 const recipes = await getPublishedRecipes();
 const featured = recipes.find((recipe) => recipe.data.featured) ?? null;
 const listed = featured ? recipes.filter((recipe) => recipe.id !== featured.id) : recipes;
+const featuredFocusClass = heroFocusObjectClass(featured?.data.heroFocus, 'top');
+const featuredLowRes = isLowResHero(featured?.data.heroImage);
+const featuredNativeW = featured?.data.heroImage?.width;
 
 const itemList = recipes.length
 	? {
@@ -55,11 +58,11 @@ const itemList = recipes.length
 								<Image
 									src={featured.data.heroImage}
 									alt={featured.data.heroImageAlt}
-									widths={[400, 800, 1200]}
+									widths={featuredLowRes && featuredNativeW ? [featuredNativeW] : [400, 800, 1200]}
 									sizes="(min-width: 1024px) 600px, calc(100vw - 3rem)"
 									loading="eager"
 									fetchpriority="high"
-									class="w-full h-full object-cover object-top"
+									class:list={['w-full h-full object-cover', featuredFocusClass]}
 								/>
 							)}
 						</div>

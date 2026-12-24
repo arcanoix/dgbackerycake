@@ -1,0 +1,137 @@
+---
+interface IngredientRow {
+	name: string;
+	qty: string;
+	bakerPct?: string;
+	cups?: string;
+	note?: string;
+}
+
+interface Props {
+	heading: string;
+	showBakerPct?: boolean;
+	rows: IngredientRow[];
+	subtotalLabel?: string;
+	subtotalValue?: string;
+	footnote?: string;
+}
+
+const { heading, showBakerPct = false, rows, subtotalLabel, subtotalValue, footnote } = Astro.props;
+const captionId = heading
+	.toLowerCase()
+	.normalize('NFD')
+	.replace(/[\u0300-\u036f]/g, '')
+	.replace(/[^a-z0-9]+/g, '-')
+	.replace(/^-|-$/g, '');
+---
+
+<section class="ingredients-block mb-8" aria-labelledby={`tabla-${captionId}`}>
+	<h3 id={`tabla-${captionId}`} class="font-serif text-xl text-[#1e1b13] mb-3">{heading}</h3>
+
+	<ul class="ingredients-stack sm:hidden space-y-3 list-none pl-0 mb-3">
+		{rows.map((row) => (
+			<li class="bg-white border border-[#e9ddd0] rounded-2xl p-4">
+				<div class="flex items-start justify-between gap-3">
+					<p class="font-medium text-[#1e1b13] leading-snug min-w-0">{row.name}</p>
+					<p class="shrink-0 text-right tabular-nums text-[#1e1b13] font-semibold whitespace-nowrap">
+						{row.qty}
+						{showBakerPct && row.bakerPct && (
+							<span class="mt-1 block text-xs font-semibold text-[#b42318] whitespace-nowrap">{row.bakerPct}</span>
+						)}
+					</p>
+				</div>
+				{(row.cups || row.note) && (
+					<p class="mt-2 text-sm text-[#50453b] leading-snug">
+						{row.cups && <span>{row.cups}</span>}
+						{row.cups && row.note && <span> · </span>}
+						{row.note}
+					</p>
+				)}
+			</li>
+		))}
+		{subtotalLabel && subtotalValue && (
+			<li class="bg-[#f5edde] border border-[#e9ddd0] rounded-2xl p-4 flex items-start justify-between gap-3">
+				<p class="font-semibold text-[#1e1b13]">{subtotalLabel}</p>
+				<p class="tabular-nums font-semibold text-[#1e1b13] whitespace-nowrap">{subtotalValue}</p>
+			</li>
+		)}
+	</ul>
+
+	<table class="ingredients-table hidden sm:table w-full border-collapse mb-3 text-[0.95rem]">
+		<caption class="sr-only">{heading}</caption>
+		<thead>
+			<tr>
+				<th scope="col">Ingrediente</th>
+				<th scope="col" class="text-right">Cantidad</th>
+				{showBakerPct && <th scope="col" class="text-right">% panadero</th>}
+				<th scope="col">Observaciones</th>
+			</tr>
+		</thead>
+		<tbody>
+			{rows.map((row, index) => (
+				<tr class={index % 2 === 1 ? 'bg-[#fff8ef]' : 'bg-white'}>
+					<th scope="row" class="font-medium text-[#1e1b13]">
+						{row.name}
+						{row.cups && <span class="block mt-1 font-normal text-sm text-[#50453b]">{row.cups}</span>}
+					</th>
+					<td class="text-right tabular-nums whitespace-nowrap">{row.qty}</td>
+					{showBakerPct && (
+						<td class="text-right tabular-nums whitespace-nowrap">{row.bakerPct ?? '—'}</td>
+					)}
+					<td>{row.note ?? '—'}</td>
+				</tr>
+			))}
+			{subtotalLabel && subtotalValue && (
+				<tr class="bg-[#f5edde]">
+					<th scope="row" class="font-semibold text-[#1e1b13]">{subtotalLabel}</th>
+					<td class="text-right tabular-nums font-semibold whitespace-nowrap">{subtotalValue}</td>
+					{showBakerPct && <td></td>}
+					<td></td>
+				</tr>
+			)}
+		</tbody>
+	</table>
+
+	{footnote && <p class="text-sm text-[#50453b] mb-0">{footnote}</p>}
+</section>
+
+<style>
+	.ingredients-table th,
+	.ingredients-table td {
+		border: 1px solid #e9ddd0;
+		padding: 0.5rem 0.75rem;
+		text-align: left;
+		vertical-align: top;
+	}
+
+	.ingredients-table thead th {
+		background: #f5edde;
+		color: #1e1b13;
+	}
+
+	.ingredients-table .text-right {
+		text-align: right;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	@media print {
+		.ingredients-stack {
+			display: none !important;
+		}
+
+		.ingredients-table {
+			display: table !important;
+		}
+	}
+</style>
