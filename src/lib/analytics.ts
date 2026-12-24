@@ -12,7 +12,16 @@
 
 export const GA_MEASUREMENT_ID = 'G-4HDKR04H89';
 
+/** Hosts de producción. El stub de Layout.astro usa la misma lista. */
+export const GA_PRODUCTION_HOSTS = ['www.dgbakerycake.com', 'dgbakerycake.com'] as const;
+
 export const INTERNAL_COOKIE = 'gh_internal';
+
+export function isGaProductionHost(
+	hostname = typeof location !== 'undefined' ? location.hostname : '',
+): boolean {
+	return (GA_PRODUCTION_HOSTS as readonly string[]).includes(hostname);
+}
 
 export const CAMPAIGN_STORAGE_KEY = 'dg_campaign';
 
@@ -87,6 +96,7 @@ declare global {
 }
 
 export function pushGtagCommand(command: unknown[]): void {
+	if (!isGaProductionHost()) return;
 	const cmd: Record<string | number, unknown> = {
 		length: command.length,
 		callee: 0,
