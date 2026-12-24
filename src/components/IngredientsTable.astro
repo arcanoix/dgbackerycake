@@ -1,0 +1,130 @@
+---
+interface IngredientRow {
+	name: string;
+	qty: string;
+	bakerPct?: string;
+	cups?: string;
+	note?: string;
+	emphasis?: boolean;
+}
+
+interface Props {
+	title: string;
+	caption: string;
+	rows: IngredientRow[];
+	showBakerPct?: boolean;
+	footer?: string;
+}
+
+const { title, caption, rows, showBakerPct = true, footer } = Astro.props;
+const headingId = title
+	.toLowerCase()
+	.normalize('NFD')
+	.replace(/[\u0300-\u036f]/g, '')
+	.replace(/[^a-z0-9]+/g, '-')
+	.replace(/^-|-$/g, '');
+---
+
+<section class="ingredients-block mb-8" aria-labelledby={headingId}>
+	<h3 id={headingId}>{title}</h3>
+
+	<ul class="ingredients-stack sm:hidden list-none p-0 m-0 space-y-3">
+		{rows.map((row) => (
+			<li class:list={['rounded-2xl border border-[#e9ddd0] bg-white p-4', row.emphasis && 'bg-[#fff8ef]']}>
+				<div class="flex items-start justify-between gap-3">
+					<p class:list={['text-[#1e1b13] leading-snug', row.emphasis ? 'font-semibold' : 'font-medium']}>{row.name}</p>
+					<p class="shrink-0 text-right tabular-nums text-[#1e1b13] font-semibold whitespace-nowrap">{row.qty}</p>
+				</div>
+				{showBakerPct && (
+					<p class="mt-2">
+						<span class="inline-flex items-center min-h-8 px-2.5 rounded-full bg-[#f5edde] text-sm tabular-nums text-[#1e1b13]">
+							{row.bakerPct ?? '—'}
+							<span class="sr-only">{row.bakerPct ? ' de porcentaje panadero' : ', no aplica'}</span>
+						</span>
+					</p>
+				)}
+				{(row.cups || row.note) && (
+					<p class="mt-2 text-sm text-[#50453b] leading-snug">
+						{row.cups && <span>{row.cups}{row.note ? ' · ' : ''}</span>}
+						{row.note}
+					</p>
+				)}
+			</li>
+		))}
+	</ul>
+
+	<table class="ingredients-table hidden sm:table w-full">
+		<caption class="sr-only">{caption}</caption>
+		<thead>
+			<tr>
+				<th scope="col">Ingrediente</th>
+				<th scope="col" class="text-right">Cantidad</th>
+				{showBakerPct && <th scope="col" class="text-right">% panadero</th>}
+				<th scope="col">Observaciones</th>
+			</tr>
+		</thead>
+		<tbody>
+			{rows.map((row) => (
+				<tr class:list={[row.emphasis && 'font-semibold']}>
+					<th scope="row">{row.name}</th>
+					<td class="text-right tabular-nums whitespace-nowrap">{row.qty}</td>
+					{showBakerPct && (
+						<td class="text-right tabular-nums whitespace-nowrap">
+							{row.bakerPct ?? '—'}
+							{!row.bakerPct && <span class="sr-only">No aplica</span>}
+						</td>
+					)}
+					<td>
+						{row.cups && <span class="block">{row.cups}</span>}
+						{row.note}
+					</td>
+				</tr>
+			))}
+		</tbody>
+	</table>
+
+	{footer && <p class="text-sm text-[#50453b] mt-3">{footer}</p>}
+</section>
+
+<style>
+	.ingredients-table {
+		border-collapse: collapse;
+		margin: 1rem 0 0.5rem;
+		font-size: 0.95rem;
+	}
+
+	.ingredients-table th,
+	.ingredients-table td {
+		border: 1px solid #e9ddd0;
+		padding: 0.5rem 0.75rem;
+		text-align: left;
+		vertical-align: top;
+		color: #1e1b13;
+	}
+
+	.ingredients-table thead th {
+		background: #f5edde;
+	}
+
+	.ingredients-table tbody tr:nth-child(even) {
+		background: #fff8ef;
+	}
+
+	.ingredients-table tbody tr:nth-child(odd) {
+		background: #fff;
+	}
+
+	.ingredients-table .text-right {
+		text-align: right;
+	}
+
+	@media print {
+		.ingredients-stack {
+			display: none !important;
+		}
+
+		.ingredients-table {
+			display: table !important;
+		}
+	}
+</style>

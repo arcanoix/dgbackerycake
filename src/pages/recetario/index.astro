@@ -7,7 +7,7 @@ import WhatsAppLink from '../../components/WhatsAppLink.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
 import ChipScroller from '../../components/ChipScroller.astro';
 import { Image } from 'astro:assets';
-import { CATEGORIES, difficultyLabel, formatMinutes, getPublishedRecipes, recipePath, totalMinutes } from '../../lib/recipes';
+import { CATEGORIES, difficultyLabel, formatMinutes, getPublishedRecipes, recipePath, totalMinutes, heroFocusObjectClass, cappedImageWidths, isLowResHero } from '../../lib/recipes';
 
 const recipes = await getPublishedRecipes();
 const featured = recipes.find((recipe) => recipe.data.featured) ?? null;
@@ -50,18 +50,23 @@ const itemList = recipes.length
 				<h2 id="receta-semana" class="font-serif text-3xl text-[#1e1b13] mb-6">Receta de la semana</h2>
 				{featured ? (
 					<article class="grid lg:grid-cols-2 gap-8 bg-white border border-[#e9ddd0] rounded-3xl overflow-hidden">
-						<div class="aspect-[4/3] bg-[#f5edde]">
-							{featured.data.heroImage && (
-								<Image
-									src={featured.data.heroImage}
-									alt={featured.data.heroImageAlt}
-									widths={[400, 800, 1200]}
-									sizes="(min-width: 1024px) 600px, calc(100vw - 3rem)"
-									loading="eager"
-									fetchpriority="high"
-									class="w-full h-full object-cover object-top"
-								/>
-							)}
+						<div class="bg-[#f5edde] flex items-center justify-center min-h-full">
+							<div
+								class="aspect-[4/3] w-full overflow-hidden"
+								style={featured.data.heroImage && isLowResHero(featured.data.heroImage) ? `max-width: min(100%, ${featured.data.heroImage.width}px)` : undefined}
+							>
+								{featured.data.heroImage && (
+									<Image
+										src={featured.data.heroImage}
+										alt={featured.data.heroImageAlt}
+										widths={cappedImageWidths(featured.data.heroImage.width, [400, 800, 1200])}
+										sizes={isLowResHero(featured.data.heroImage) ? `${featured.data.heroImage.width}px` : '(min-width: 1024px) 600px, calc(100vw - 3rem)'}
+										loading="eager"
+										fetchpriority="high"
+										class:list={['w-full h-full object-cover', heroFocusObjectClass(featured.data.heroFocus)]}
+									/>
+								)}
+							</div>
 						</div>
 						<div class="p-6 lg:p-10 flex flex-col">
 							<p class="category-label text-[#b42318] mb-3">Receta de la semana · {featured.data.pubDate.toLocaleDateString('es-VE', { day: 'numeric', month: 'long', year: 'numeric' })}</p>

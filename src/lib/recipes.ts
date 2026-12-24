@@ -9,6 +9,70 @@ export const CATEGORIES = [
 
 export type RecipeCategory = (typeof CATEGORIES)[number]['id'];
 export type Recipe = CollectionEntry<'recetario'>;
+export type HeroFocus = Recipe['data']['heroFocus'];
+
+export function resolveHeroFocus(focus?: HeroFocus): HeroFocus {
+	return focus ?? 'top';
+}
+
+/**
+ * Recorte CSS del hero y del índice. El default `top` conserva `object-top`.
+ * `bottom` usa 70 %: en esta foto vertical, `object-bottom` corta la corteza.
+ */
+export function heroFocusObjectClass(focus?: HeroFocus) {
+	const value = resolveHeroFocus(focus);
+	if (value === 'bottom') return 'object-[center_70%]';
+	if (value === 'center') return 'object-center';
+	return 'object-top';
+}
+
+/**
+ * RecipeCard recorta al centro por defecto.
+ * Solo se cambia el encuadre cuando la receta pide `center` o `bottom`.
+ */
+export function recipeCardObjectClass(focus?: HeroFocus) {
+	const value = resolveHeroFocus(focus);
+	if (value === 'bottom') return 'object-[center_70%]';
+	if (value === 'center') return 'object-center';
+	return '';
+}
+
+export function heroFocusSharpPosition(focus?: HeroFocus): 'north' | 'centre' | 'attention' {
+	const value = resolveHeroFocus(focus);
+	if (value === 'bottom') return 'attention';
+	if (value === 'center') return 'centre';
+	return 'north';
+}
+
+export function recipeCardSharpPosition(focus?: HeroFocus): 'centre' | 'attention' | undefined {
+	const value = resolveHeroFocus(focus);
+	if (value === 'bottom') return 'attention';
+	if (value === 'center') return 'centre';
+	return undefined;
+}
+
+/** Evita pedir anchos mayores que el archivo original. */
+export function cappedImageWidths(nativeWidth: number, requested: number[]) {
+	const capped = requested.filter((width) => width <= nativeWidth);
+	if (!capped.includes(nativeWidth) && nativeWidth < Math.max(...requested)) {
+		capped.push(nativeWidth);
+	}
+	return capped.length ? capped : [nativeWidth];
+}
+
+export function isLowResHero(image?: { width: number } | null) {
+	return Boolean(image && image.width < 1200);
+}
+
+/**
+ * Astro no agranda si hay `fit`, así que un pedido de 1200 px sobre una foto
+ * más chica no recorta. Se baja el lienzo al ancho nativo y se conserva la proporción.
+ */
+export function coverSize(image: { width: number }, targetWidth: number, targetHeight: number) {
+	const width = Math.min(targetWidth, image.width);
+	const height = Math.max(1, Math.round((width * targetHeight) / targetWidth));
+	return { width, height };
+}
 
 const difficultyLabels: Record<Recipe['data']['difficulty'], string> = {
 	facil: 'Fácil',

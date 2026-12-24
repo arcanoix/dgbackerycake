@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { categoryLabel, difficultyLabel, formatMinutes, recipePath, totalMinutes, type Recipe } from '../lib/recipes';
+import { categoryLabel, difficultyLabel, formatMinutes, recipePath, totalMinutes, recipeCardObjectClass, recipeCardSharpPosition, isLowResHero, type Recipe } from '../lib/recipes';
 
 interface Props {
 	recipe: Recipe;
@@ -17,7 +17,14 @@ const href = recipePath(recipe);
 	<a href={href} class="block">
 		<div class="aspect-[4/3] bg-[#f5edde] overflow-hidden">
 			{data.heroImage ? (
-				<Image src={data.heroImage} alt={data.heroImageAlt} width={800} height={600} class="w-full h-full object-cover" />
+				<Image
+					src={data.heroImage}
+					alt={data.heroImageAlt}
+					width={isLowResHero(data.heroImage) ? data.heroImage.width : 800}
+					height={isLowResHero(data.heroImage) ? Math.round((data.heroImage.width * 3) / 4) : 600}
+					position={recipeCardSharpPosition(data.heroFocus)}
+					class:list={['w-full h-full object-cover', recipeCardObjectClass(data.heroFocus)]}
+				/>
 			) : (
 				<div class="w-full h-full flex items-center justify-center text-center px-6 text-[#b42318] font-semibold">[Foto pendiente de la clienta]</div>
 			)}
