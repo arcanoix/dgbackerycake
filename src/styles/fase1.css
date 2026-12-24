@@ -109,6 +109,8 @@ dg-scene {
 	height: 40px;
 	flex-shrink: 0;
 	object-fit: cover;
+	border-radius: 20%;
+	background: transparent;
 	transition:
 		width 220ms var(--dg-ease),
 		height 220ms var(--dg-ease);

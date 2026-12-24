@@ -1,6 +1,4 @@
 ---
-import { Image } from 'astro:assets';
-import dgLogo from '../assets/image/dg-logo.jpg';
 import WaGlyph from './WaGlyph.astro';
 import { fase1WhatsappHref } from '../lib/whatsapp-fase1';
 
@@ -28,15 +26,12 @@ function isActive(href: string) {
 	<header class="dg-header" id="site-header">
 		<div class="dg-header-in">
 			<a class="dg-brand" href="/" aria-label="DG Bakery Cake, inicio">
-				<Image
+				<img
 					class="dg-brand-logo"
-					src={dgLogo}
+					src="/logo-header.png"
 					alt=""
-					width={40}
-					height={40}
-					fit="cover"
-					densities={[1, 2]}
-					loading="eager"
+					width="40"
+					height="40"
 					decoding="async"
 				/>
 				DGBakeryCake
