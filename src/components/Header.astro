@@ -25,7 +25,17 @@ function isActive(href: string) {
 	<div id="dg-header-sentinel" class="dg-sentinel" aria-hidden="true"></div>
 	<header class="dg-header" id="site-header">
 		<div class="dg-header-in">
-			<a class="dg-brand" href="/" aria-label="DG Bakery Cake, inicio">DGBakeryCake</a>
+			<a class="dg-brand" href="/" aria-label="DG Bakery Cake, inicio">
+				<img
+					class="dg-brand-logo"
+					src="/logo-header.png"
+					alt=""
+					width="40"
+					height="40"
+					decoding="async"
+				/>
+				DGBakeryCake
+			</a>
 			<nav class="dg-nav" aria-label="Principal">
 				{
 					navLinks.map((link) => (

@@ -31,7 +31,12 @@ Sitio web moderno y optimizado para DGBACKERY&CAKE, un emprendimiento de reposte
 ```text
 /
 ├── public/
-│   ├── favicon.svg
+│   ├── favicon.ico
+│   ├── favicon-32x32.png
+│   ├── favicon-48x48.png
+│   ├── favicon-192x192.png
+│   ├── logo-header.png       # Logo redondeado del header
+│   ├── icons/                # Iconos de marca (PWA)
 │   └── og-image.jpg          # Imagen para redes sociales (reemplazar)
 ├── src/
 │   ├── assets/
