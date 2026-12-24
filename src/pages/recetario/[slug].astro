@@ -8,7 +8,7 @@ import WhatsAppFloat from '../../components/WhatsAppFloat.astro';
 import WhatsAppLink from '../../components/WhatsAppLink.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
 import RecipeOrder from '../../components/RecipeOrder.astro';
-import { getPublishedRecipes, getRecipePaths, categoryLabel, difficultyLabel, formatMinutes, ingredientLine, recipePath, totalMinutes, heroFocusObjectClass, heroFocusSharpPosition, cappedImageWidths, isLowResHero, coverSize } from '../../lib/recipes';
+import { getPublishedRecipes, getRecipePaths, categoryLabel, difficultyLabel, formatMinutes, heroFocusObjectClass, heroFocusSharpPosition, ingredientLine, isLowResHero, recipeCoverSize, recipePath, totalMinutes } from '../../lib/recipes';
 import { recipeJsonLd } from '../../lib/recipeJsonLd';
 
 export async function getStaticPaths() {
@@ -28,29 +28,57 @@ const data = recipe.data;
 const pagePath = recipePath(recipe);
 const canonical = new URL(pagePath, Astro.site).href;
 const published = await getPublishedRecipes();
-const weekFeatured = published.find((item) => item.data.featured) ?? null;
 const others = published.filter((item) => item.id !== recipe.id).slice(0, 3);
+const weekRecipeId = published.find((item) => item.data.featured)?.id;
 
 let ogImage = '/og-image.jpg';
-let ogImageWidth = 1200;
-let ogImageHeight = 630;
 const schemaImageUrls: string[] = [];
-const heroPosition = heroFocusSharpPosition(data.heroFocus);
-const heroLowRes = isLowResHero(data.heroImage);
-const heroWidths = data.heroImage ? cappedImageWidths(data.heroImage.width, [400, 640, 880, 1200]) : [];
+const heroFocus = data.heroFocus ?? 'top';
+const heroFocusClass = heroFocusObjectClass(heroFocus, 'top');
+const lowResHero = isLowResHero(data.heroImage);
+const heroNativeW = data.heroImage?.width;
+const heroNativeH = data.heroImage?.height;
 if (data.heroImage) {
-	const ogSize = coverSize(data.heroImage, 1200, 630);
-	const rendered = await getImage({ src: data.heroImage, width: ogSize.width, height: ogSize.height, fit: 'cover', position: heroPosition, format: 'jpg' });
+	const srcW = data.heroImage.width;
+	const srcH = data.heroImage.height;
+	const ogSize = recipeCoverSize(srcW, srcH, 1200, 630);
+	const squareSize = recipeCoverSize(srcW, srcH, 1200, 1200);
+	const fourThreeSize = recipeCoverSize(srcW, srcH, 1200, 900);
+	const wideSize = recipeCoverSize(srcW, srcH, 1200, 675);
+	const rendered = await getImage({
+		src: data.heroImage,
+		width: ogSize.width,
+		height: ogSize.height,
+		fit: 'cover',
+		position: heroFocusSharpPosition(heroFocus, ogSize.width, ogSize.height),
+		format: 'jpg',
+	});
 	ogImage = rendered.src;
-	ogImageWidth = Number(rendered.attributes.width ?? ogSize.width);
-	ogImageHeight = Number(rendered.attributes.height ?? ogSize.height);
 	const hero = await getImage({ src: data.heroImage });
-	const squareSize = coverSize(data.heroImage, 1200, 1200);
-	const fourThreeSize = coverSize(data.heroImage, 1200, 900);
-	const wideSize = coverSize(data.heroImage, 1200, 675);
-	const square = await getImage({ src: data.heroImage, width: squareSize.width, height: squareSize.height, fit: 'cover', position: heroPosition, format: 'jpg' });
-	const fourThree = await getImage({ src: data.heroImage, width: fourThreeSize.width, height: fourThreeSize.height, fit: 'cover', position: heroPosition, format: 'jpg' });
-	const wide = await getImage({ src: data.heroImage, width: wideSize.width, height: wideSize.height, fit: 'cover', position: heroPosition, format: 'jpg' });
+	const square = await getImage({
+		src: data.heroImage,
+		width: squareSize.width,
+		height: squareSize.height,
+		fit: 'cover',
+		position: heroFocusSharpPosition(heroFocus, squareSize.width, squareSize.height),
+		format: 'jpg',
+	});
+	const fourThree = await getImage({
+		src: data.heroImage,
+		width: fourThreeSize.width,
+		height: fourThreeSize.height,
+		fit: 'cover',
+		position: heroFocusSharpPosition(heroFocus, fourThreeSize.width, fourThreeSize.height),
+		format: 'jpg',
+	});
+	const wide = await getImage({
+		src: data.heroImage,
+		width: wideSize.width,
+		height: wideSize.height,
+		fit: 'cover',
+		position: heroFocusSharpPosition(heroFocus, wideSize.width, wideSize.height),
+		format: 'jpg',
+	});
 	schemaImageUrls.push(
 		new URL(hero.src, Astro.site).href,
 		new URL(square.src, Astro.site).href,
@@ -75,8 +103,6 @@ const crumbs = {
 	title={data.seoTitle ?? `${data.title} - Recetario - DGBACKERY&CAKE`}
 	description={data.description}
 	image={ogImage}
-	imageWidth={ogImageWidth}
-	imageHeight={ogImageHeight}
 	type="article"
 >
 	<Fragment slot="head">
@@ -101,7 +127,7 @@ const crumbs = {
 				<div>
 					<p class="category-label text-[#b42318] mb-3">
 						{categoryLabel(data.category)}
-						{weekFeatured?.id === recipe.id ? ' · Receta de la semana' : ''}
+						{weekRecipeId === recipe.id ? ' · Receta de la semana' : ''}
 						{' · '}
 						{data.pubDate.toLocaleDateString('es-VE', { day: 'numeric', month: 'long', year: 'numeric' })}
 					</p>
@@ -115,28 +141,41 @@ const crumbs = {
 				</div>
 
 				<figure
-					class:list={['w-full mx-auto', heroLowRes ? '' : 'max-w-md lg:max-w-none']}
-					style={heroLowRes && data.heroImage ? `max-width: min(100%, ${data.heroImage.width}px)` : undefined}
+					class:list={['w-full mx-auto', lowResHero ? 'lg:ml-auto lg:mr-0' : 'max-w-md lg:max-w-none']}
+					style={lowResHero && heroNativeW ? `max-width: ${heroNativeW}px` : undefined}
 				>
-					<div class="aspect-[5/4] bg-[#f5edde] rounded-3xl overflow-hidden border border-[#e9ddd0] shadow-[0_20px_50px_-28px_rgba(30,27,19,0.28)]">
+					<div
+						class:list={[
+							'bg-[#f5edde] rounded-3xl overflow-hidden border border-[#e9ddd0] shadow-[0_20px_50px_-28px_rgba(30,27,19,0.28)]',
+							lowResHero ? 'aspect-[3/4]' : 'aspect-[5/4]',
+						]}
+					>
 						{data.heroImage ? (
 							<Image
 								src={data.heroImage}
 								alt={data.heroImageAlt}
-								widths={heroWidths}
-								sizes={heroLowRes ? `${data.heroImage.width}px` : '(min-width: 1024px) 440px, (min-width: 640px) 448px, calc(100vw - 3rem)'}
+								widths={lowResHero && heroNativeW ? [heroNativeW] : [400, 640, 880, 1200]}
+								sizes={
+									lowResHero && heroNativeW
+										? `(min-width: ${heroNativeW}px) ${heroNativeW}px, calc(100vw - 3rem)`
+										: '(min-width: 1024px) 440px, (min-width: 640px) 448px, calc(100vw - 3rem)'
+								}
+								width={lowResHero ? heroNativeW : undefined}
+								height={lowResHero ? heroNativeH : undefined}
 								loading="eager"
 								fetchpriority="high"
-								class:list={['w-full h-full object-cover', heroFocusObjectClass(data.heroFocus)]}
+								class:list={['w-full h-full object-cover', heroFocusClass]}
 							/>
 						) : (
 							<div class="w-full h-full flex items-center justify-center text-[#b42318] font-semibold px-6 text-center">[Foto pendiente de la clienta]</div>
 						)}
 					</div>
-					{(data.photoCredit || data.photoNote) && (
+					{data.photoCredit && (
 						<figcaption class="text-sm text-[#50453b] italic mt-2.5 text-center lg:text-right">
 							{data.photoCredit}
-							{data.photoNote && <span class="block not-italic mt-1">{data.photoNote}</span>}
+							{lowResHero && heroNativeW && heroNativeH && (
+								<span class="block not-italic mt-1">Foto referencial de baja resolución ({heroNativeW}×{heroNativeH} px), extraída del PDF. Pendiente el original en alta resolución.</span>
+							)}
 						</figcaption>
 					)}
 				</figure>
@@ -281,11 +320,6 @@ const crumbs = {
 		margin-bottom: 1rem;
 	}
 
-	.prose-recipe :global(ul.ingredients-stack) {
-		padding-left: 0;
-		list-style: none;
-	}
-
 	.prose-recipe :global(a) {
 		color: #b42318;
 		overflow-wrap: anywhere;
@@ -302,7 +336,7 @@ const crumbs = {
 	}
 
 	.prose-recipe :global([id]) {
-		scroll-margin-top: 7rem;
+		scroll-margin-top: 7.5rem;
 	}
 
 	.prose-recipe :global(table:not(.ingredients-table)) {
@@ -313,6 +347,11 @@ const crumbs = {
 		border-collapse: collapse;
 		margin: 1rem 0 1.5rem;
 		font-size: 0.95rem;
+	}
+
+	.prose-recipe :global(ul.ingredients-stack) {
+		padding-left: 0;
+		list-style: none;
 	}
 
 	.prose-recipe :global(th),

@@ -45,12 +45,10 @@ const recetario = defineCollection({
 				heroImage: image().optional(),
 				heroImageAlt: z.string().default('[Foto pendiente de la clienta]'),
 				/**
-				 * Recorte del hero, índice, tarjetas y OG/JSON-LD.
-				 * El default `top` conserva el encuadre actual de las recetas ya publicadas.
+				 * Recorte del hero, tarjetas y OG. El default `top` conserva
+				 * el encuadre actual de las recetas que no declaran el campo.
 				 */
 				heroFocus: z.enum(['top', 'center', 'bottom']).default('top'),
-				/** Nota breve bajo la foto (p. ej. imagen referencial temporal). */
-				photoNote: z.string().optional(),
 				ingredients: z
 					.array(
 						z.object({

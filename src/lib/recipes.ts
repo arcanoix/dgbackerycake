@@ -9,70 +9,6 @@ export const CATEGORIES = [
 
 export type RecipeCategory = (typeof CATEGORIES)[number]['id'];
 export type Recipe = CollectionEntry<'recetario'>;
-export type HeroFocus = Recipe['data']['heroFocus'];
-
-export function resolveHeroFocus(focus?: HeroFocus): HeroFocus {
-	return focus ?? 'top';
-}
-
-/**
- * Recorte CSS del hero y del índice. El default `top` conserva `object-top`.
- * `bottom` usa 70 %: en esta foto vertical, `object-bottom` corta la corteza.
- */
-export function heroFocusObjectClass(focus?: HeroFocus) {
-	const value = resolveHeroFocus(focus);
-	if (value === 'bottom') return 'object-[center_70%]';
-	if (value === 'center') return 'object-center';
-	return 'object-top';
-}
-
-/**
- * RecipeCard recorta al centro por defecto.
- * Solo se cambia el encuadre cuando la receta pide `center` o `bottom`.
- */
-export function recipeCardObjectClass(focus?: HeroFocus) {
-	const value = resolveHeroFocus(focus);
-	if (value === 'bottom') return 'object-[center_70%]';
-	if (value === 'center') return 'object-center';
-	return '';
-}
-
-export function heroFocusSharpPosition(focus?: HeroFocus): 'north' | 'centre' | 'attention' {
-	const value = resolveHeroFocus(focus);
-	if (value === 'bottom') return 'attention';
-	if (value === 'center') return 'centre';
-	return 'north';
-}
-
-export function recipeCardSharpPosition(focus?: HeroFocus): 'centre' | 'attention' | undefined {
-	const value = resolveHeroFocus(focus);
-	if (value === 'bottom') return 'attention';
-	if (value === 'center') return 'centre';
-	return undefined;
-}
-
-/** Evita pedir anchos mayores que el archivo original. */
-export function cappedImageWidths(nativeWidth: number, requested: number[]) {
-	const capped = requested.filter((width) => width <= nativeWidth);
-	if (!capped.includes(nativeWidth) && nativeWidth < Math.max(...requested)) {
-		capped.push(nativeWidth);
-	}
-	return capped.length ? capped : [nativeWidth];
-}
-
-export function isLowResHero(image?: { width: number } | null) {
-	return Boolean(image && image.width < 1200);
-}
-
-/**
- * Astro no agranda si hay `fit`, así que un pedido de 1200 px sobre una foto
- * más chica no recorta. Se baja el lienzo al ancho nativo y se conserva la proporción.
- */
-export function coverSize(image: { width: number }, targetWidth: number, targetHeight: number) {
-	const width = Math.min(targetWidth, image.width);
-	const height = Math.max(1, Math.round((width * targetHeight) / targetWidth));
-	return { width, height };
-}
 
 const difficultyLabels: Record<Recipe['data']['difficulty'], string> = {
 	facil: 'Fácil',
@@ -134,4 +70,48 @@ export async function getRecipePaths(now = new Date()) {
 
 export function recipePath(recipe: Recipe) {
 	return `/recetario/${recipe.id}/`;
+}
+
+export type HeroFocus = Recipe['data']['heroFocus'];
+
+/**
+ * Clases de object-position. `bottom` usa 72 % porque un recorte al ras
+ * inferior, en fotos verticales con producto al centro, corta el pan.
+ */
+export function heroFocusObjectClass(focus: HeroFocus | undefined, fallback: 'top' | 'center' | 'none' = 'top') {
+	if (focus === 'bottom') return 'object-[50%_72%]';
+	if (focus === 'center') return 'object-center';
+	if (fallback === 'none') return '';
+	if (fallback === 'center') return 'object-center';
+	return 'object-top';
+}
+
+/**
+ * Sharp solo admite gravedades nombradas. En recortes apaisados de una
+ * foto vertical, `south` corta el producto; `centre` lo deja a la vista.
+ * En recorte cuadrado, `south` sí conserva el pan.
+ */
+export function heroFocusSharpPosition(focus: HeroFocus | undefined, width?: number, height?: number) {
+	if (focus === 'center') return 'centre';
+	if (focus === 'bottom') {
+		const aspect = width && height ? width / height : 1;
+		return aspect >= 1.15 ? 'centre' : 'south';
+	}
+	return 'north';
+}
+
+/** Recorte cover sin superar el ancho ni el alto nativos (evita ampliar 384 px a 1200). */
+export function recipeCoverSize(srcW: number, srcH: number, targetW: number, targetH: number) {
+	const aspect = targetW / targetH;
+	let width = Math.min(targetW, srcW);
+	let height = Math.round(width / aspect);
+	if (height > srcH) {
+		height = srcH;
+		width = Math.round(height * aspect);
+	}
+	return { width: Math.max(1, width), height: Math.max(1, height) };
+}
+
+export function isLowResHero(image: { width: number } | undefined) {
+	return Boolean(image && image.width < 640);
 }

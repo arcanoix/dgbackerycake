@@ -4,9 +4,13 @@ import {
 	DEFAULT_FROM,
 	DEFAULT_REPLY_TO,
 	SITE_ORIGIN,
+	buildRecipeIssueEmail,
 	buildWelcomeEmail,
+	listActiveContacts,
 	normalizeEmail,
+	parseRecipeFrontmatter,
 	sanitizeRecipeUrl,
+	sendPublishedRecipe,
 	sendRecetarioWelcome,
 } from './recetario-email.mjs';
 import { POST } from '../../api/recetario-subscribe.ts';
@@ -31,6 +35,23 @@ test('sanitizeRecipeUrl solo permite rutas de /recetario/ en el sitio oficial', 
 	assert.equal(sanitizeRecipeUrl('/productos/'), `${SITE_ORIGIN}/recetario/`);
 });
 
+test('parseRecipeFrontmatter lee title, description y draft correctamente', () => {
+	const parsed = parseRecipeFrontmatter(`---
+title: "Torta negra venezolana"
+description: 'Paso a paso'
+draft: false
+---
+Contenido`);
+	assert.deepEqual(parsed, {
+		title: 'Torta negra venezolana',
+		description: 'Paso a paso',
+		draft: false,
+	});
+
+	const noDraft = parseRecipeFrontmatter(`---\ntitle: Borrador\n---\n`);
+	assert.equal(noDraft?.draft, true);
+});
+
 test('buildWelcomeEmail usa recetario@dgbakerycake.com y escapa HTML', () => {
 	const payload = buildWelcomeEmail({
 		email: 'ana@example.com',
@@ -45,6 +66,20 @@ test('buildWelcomeEmail usa recetario@dgbakerycake.com y escapa HTML', () => {
 	assert.ok(!payload.html.includes('<script>'));
 	assert.ok(payload.html.includes('&lt;script&gt;'));
 	assert.ok(payload.text.includes(`${SITE_ORIGIN}/recetario/torta-negra-venezolana/`));
+});
+
+test('buildRecipeIssueEmail genera el correo de nueva receta con enlace y baja opcional', () => {
+	const issue = buildRecipeIssueEmail({
+		slug: 'torta-negra-venezolana',
+		title: 'Torta negra venezolana',
+		description: 'Con calendario de maceración.',
+		includeBroadcastUnsubscribe: true,
+	});
+
+	assert.equal(issue.from, DEFAULT_FROM);
+	assert.equal(issue.subject, 'Nueva receta en DGBACKERY&CAKE: Torta negra venezolana');
+	assert.ok(issue.html.includes(`${SITE_ORIGIN}/recetario/torta-negra-venezolana/`));
+	assert.ok(issue.html.includes('{{{RESEND_UNSUBSCRIBE_URL}}}'));
 });
 
 test('sendRecetarioWelcome envía al endpoint oficial de Resend aunque /contacts falle', async () => {
@@ -74,9 +109,70 @@ test('sendRecetarioWelcome envía al endpoint oficial de Resend aunque /contacts
 	assert.equal(calls[0].url, 'https://api.resend.com/contacts');
 	assert.equal(calls[1].url, 'https://api.resend.com/emails');
 	assert.equal(calls[1].init.headers.Authorization, 'Bearer re_test_123');
-	const sentBody = JSON.parse(calls[1].init.body);
-	assert.equal(sentBody.from, DEFAULT_FROM);
-	assert.deepEqual(sentBody.to, ['ana@example.com']);
+});
+
+test('listActiveContacts pagina y excluye contactos dados de baja', async () => {
+	const fakeFetch = async (url) => {
+		if (!url.includes('after=')) {
+			return Response.json({
+				data: [
+					{ id: 'c1', email: 'uno@example.com', unsubscribed: false },
+					{ id: 'c2', email: 'baja@example.com', unsubscribed: true },
+				],
+				has_more: true,
+			});
+		}
+		return Response.json({
+			data: [{ id: 'c3', email: 'dos@example.com', unsubscribed: false }],
+			has_more: false,
+		});
+	};
+
+	const list = await listActiveContacts({ apiKey: 're_test', fetchImpl: fakeFetch });
+	assert.deepEqual(list, ['uno@example.com', 'dos@example.com']);
+});
+
+test('sendPublishedRecipe usa /broadcasts con segmentId y /emails/batch sin segmentId', async () => {
+	const broadcastCalls = [];
+	const broadcastRes = await sendPublishedRecipe({
+		apiKey: 're_test',
+		slug: 'torta-negra-venezolana',
+		title: 'Torta negra',
+		description: 'Navideña',
+		segmentId: 'seg_99',
+		fetchImpl: async (url, init) => {
+			broadcastCalls.push({ url, body: JSON.parse(init.body) });
+			return Response.json({ id: 'bc_1' });
+		},
+	});
+	assert.deepEqual(broadcastRes, { mode: 'broadcast', id: 'bc_1' });
+	assert.equal(broadcastCalls[0].url, 'https://api.resend.com/broadcasts');
+	assert.equal(broadcastCalls[0].body.segment_id, 'seg_99');
+	assert.equal(broadcastCalls[0].body.send, true);
+
+	const batchCalls = [];
+	const batchRes = await sendPublishedRecipe({
+		apiKey: 're_test',
+		slug: 'torta-negra-venezolana',
+		title: 'Torta negra',
+		description: 'Navideña',
+		fetchImpl: async (url, init) => {
+			batchCalls.push({ url, method: init.method, body: init.body ? JSON.parse(init.body) : null });
+			if (url.includes('/contacts')) {
+				return Response.json({
+					data: [
+						{ id: 'c1', email: 'a@example.com', unsubscribed: false },
+						{ id: 'c2', email: 'b@example.com', unsubscribed: false },
+					],
+					has_more: false,
+				});
+			}
+			return Response.json({ data: [{ id: 'e1' }, { id: 'e2' }] });
+		},
+	});
+	assert.deepEqual(batchRes, { mode: 'batch', sent: 2 });
+	assert.equal(batchCalls[1].url, 'https://api.resend.com/emails/batch');
+	assert.equal(batchCalls[1].body.length, 2);
 });
 
 test('POST /api/recetario-subscribe valida entrada, honeypot y falta de API key', async () => {

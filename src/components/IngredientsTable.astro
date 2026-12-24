@@ -5,19 +5,19 @@ interface IngredientRow {
 	bakerPct?: string;
 	cups?: string;
 	note?: string;
-	emphasis?: boolean;
 }
 
 interface Props {
-	title: string;
-	caption: string;
-	rows: IngredientRow[];
+	heading: string;
 	showBakerPct?: boolean;
-	footer?: string;
+	rows: IngredientRow[];
+	subtotalLabel?: string;
+	subtotalValue?: string;
+	footnote?: string;
 }
 
-const { title, caption, rows, showBakerPct = true, footer } = Astro.props;
-const headingId = title
+const { heading, showBakerPct = false, rows, subtotalLabel, subtotalValue, footnote } = Astro.props;
+const captionId = heading
 	.toLowerCase()
 	.normalize('NFD')
 	.replace(/[\u0300-\u036f]/g, '')
@@ -25,36 +25,40 @@ const headingId = title
 	.replace(/^-|-$/g, '');
 ---
 
-<section class="ingredients-block mb-8" aria-labelledby={headingId}>
-	<h3 id={headingId}>{title}</h3>
+<section class="ingredients-block mb-8" aria-labelledby={`tabla-${captionId}`}>
+	<h3 id={`tabla-${captionId}`} class="font-serif text-xl text-[#1e1b13] mb-3">{heading}</h3>
 
-	<ul class="ingredients-stack sm:hidden list-none p-0 m-0 space-y-3">
+	<ul class="ingredients-stack sm:hidden space-y-3 list-none pl-0 mb-3">
 		{rows.map((row) => (
-			<li class:list={['rounded-2xl border border-[#e9ddd0] bg-white p-4', row.emphasis && 'bg-[#fff8ef]']}>
+			<li class="bg-white border border-[#e9ddd0] rounded-2xl p-4">
 				<div class="flex items-start justify-between gap-3">
-					<p class:list={['text-[#1e1b13] leading-snug', row.emphasis ? 'font-semibold' : 'font-medium']}>{row.name}</p>
-					<p class="shrink-0 text-right tabular-nums text-[#1e1b13] font-semibold whitespace-nowrap">{row.qty}</p>
-				</div>
-				{showBakerPct && (
-					<p class="mt-2">
-						<span class="inline-flex items-center min-h-8 px-2.5 rounded-full bg-[#f5edde] text-sm tabular-nums text-[#1e1b13]">
-							{row.bakerPct ?? '—'}
-							<span class="sr-only">{row.bakerPct ? ' de porcentaje panadero' : ', no aplica'}</span>
-						</span>
+					<p class="font-medium text-[#1e1b13] leading-snug min-w-0">{row.name}</p>
+					<p class="shrink-0 text-right tabular-nums text-[#1e1b13] font-semibold whitespace-nowrap">
+						{row.qty}
+						{showBakerPct && row.bakerPct && (
+							<span class="mt-1 block text-xs font-semibold text-[#b42318] whitespace-nowrap">{row.bakerPct}</span>
+						)}
 					</p>
-				)}
+				</div>
 				{(row.cups || row.note) && (
 					<p class="mt-2 text-sm text-[#50453b] leading-snug">
-						{row.cups && <span>{row.cups}{row.note ? ' · ' : ''}</span>}
+						{row.cups && <span>{row.cups}</span>}
+						{row.cups && row.note && <span> · </span>}
 						{row.note}
 					</p>
 				)}
 			</li>
 		))}
+		{subtotalLabel && subtotalValue && (
+			<li class="bg-[#f5edde] border border-[#e9ddd0] rounded-2xl p-4 flex items-start justify-between gap-3">
+				<p class="font-semibold text-[#1e1b13]">{subtotalLabel}</p>
+				<p class="tabular-nums font-semibold text-[#1e1b13] whitespace-nowrap">{subtotalValue}</p>
+			</li>
+		)}
 	</ul>
 
-	<table class="ingredients-table hidden sm:table w-full">
-		<caption class="sr-only">{caption}</caption>
+	<table class="ingredients-table hidden sm:table w-full border-collapse mb-3 text-[0.95rem]">
+		<caption class="sr-only">{heading}</caption>
 		<thead>
 			<tr>
 				<th scope="col">Ingrediente</th>
@@ -64,58 +68,61 @@ const headingId = title
 			</tr>
 		</thead>
 		<tbody>
-			{rows.map((row) => (
-				<tr class:list={[row.emphasis && 'font-semibold']}>
-					<th scope="row">{row.name}</th>
+			{rows.map((row, index) => (
+				<tr class={index % 2 === 1 ? 'bg-[#fff8ef]' : 'bg-white'}>
+					<th scope="row" class="font-medium text-[#1e1b13]">
+						{row.name}
+						{row.cups && <span class="block mt-1 font-normal text-sm text-[#50453b]">{row.cups}</span>}
+					</th>
 					<td class="text-right tabular-nums whitespace-nowrap">{row.qty}</td>
 					{showBakerPct && (
-						<td class="text-right tabular-nums whitespace-nowrap">
-							{row.bakerPct ?? '—'}
-							{!row.bakerPct && <span class="sr-only">No aplica</span>}
-						</td>
+						<td class="text-right tabular-nums whitespace-nowrap">{row.bakerPct ?? '—'}</td>
 					)}
-					<td>
-						{row.cups && <span class="block">{row.cups}</span>}
-						{row.note}
-					</td>
+					<td>{row.note ?? '—'}</td>
 				</tr>
 			))}
+			{subtotalLabel && subtotalValue && (
+				<tr class="bg-[#f5edde]">
+					<th scope="row" class="font-semibold text-[#1e1b13]">{subtotalLabel}</th>
+					<td class="text-right tabular-nums font-semibold whitespace-nowrap">{subtotalValue}</td>
+					{showBakerPct && <td></td>}
+					<td></td>
+				</tr>
+			)}
 		</tbody>
 	</table>
 
-	{footer && <p class="text-sm text-[#50453b] mt-3">{footer}</p>}
+	{footnote && <p class="text-sm text-[#50453b] mb-0">{footnote}</p>}
 </section>
 
 <style>
-	.ingredients-table {
-		border-collapse: collapse;
-		margin: 1rem 0 0.5rem;
-		font-size: 0.95rem;
-	}
-
 	.ingredients-table th,
 	.ingredients-table td {
 		border: 1px solid #e9ddd0;
 		padding: 0.5rem 0.75rem;
 		text-align: left;
 		vertical-align: top;
-		color: #1e1b13;
 	}
 
 	.ingredients-table thead th {
 		background: #f5edde;
-	}
-
-	.ingredients-table tbody tr:nth-child(even) {
-		background: #fff8ef;
-	}
-
-	.ingredients-table tbody tr:nth-child(odd) {
-		background: #fff;
+		color: #1e1b13;
 	}
 
 	.ingredients-table .text-right {
 		text-align: right;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
 	}
 
 	@media print {
