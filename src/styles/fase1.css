@@ -25,6 +25,15 @@
 		--dg-header-exp: 72px;
 		--dg-header-cmp: 60px;
 	}
+
+	.dg-brand {
+		gap: 8px;
+	}
+
+	.dg-brand-logo {
+		width: 36px;
+		height: 36px;
+	}
 }
 
 html {
@@ -88,7 +97,21 @@ dg-scene {
 	min-height: 44px;
 	display: inline-flex;
 	align-items: center;
+	gap: 10px;
+	flex-shrink: 1;
+	min-width: 0;
+	white-space: nowrap;
 	transition: font-size 220ms var(--dg-ease);
+}
+
+.dg-brand-logo {
+	width: 40px;
+	height: 40px;
+	flex-shrink: 0;
+	object-fit: cover;
+	transition:
+		width 220ms var(--dg-ease),
+		height 220ms var(--dg-ease);
 }
 
 .dg-nav {
@@ -221,6 +244,12 @@ dg-scene {
 	font-size: var(--dg-brand-cmp);
 }
 
+.dg-header.is-compact .dg-brand-logo,
+.dg-header.is-menu-open .dg-brand-logo {
+	width: 32px;
+	height: 32px;
+}
+
 @keyframes dg-header-compact {
 	from {
 		height: var(--dg-header-exp);
@@ -247,6 +276,30 @@ dg-scene {
 	}
 }
 
+@keyframes dg-brand-logo-compact {
+	from {
+		width: 40px;
+		height: 40px;
+	}
+	to {
+		width: 32px;
+		height: 32px;
+	}
+}
+
+@media (max-width: 767px) {
+	@keyframes dg-brand-logo-compact {
+		from {
+			width: 36px;
+			height: 36px;
+		}
+		to {
+			width: 32px;
+			height: 32px;
+		}
+	}
+}
+
 /* Con JS el compactado lo conduce el scroll (de 64 px a 96 px, la misma curva de 220 ms).
    Sin JS el header se queda expandido: la nav envuelta necesita altura automática. */
 @supports (animation-timeline: scroll()) {
@@ -258,6 +311,11 @@ dg-scene {
 		}
 		html.js:not(.dg-lite) .dg-brand {
 			animation: dg-brand-compact var(--dg-ease) both;
+			animation-timeline: scroll(root block);
+			animation-range: 64px 96px;
+		}
+		html.js:not(.dg-lite) .dg-brand-logo {
+			animation: dg-brand-logo-compact var(--dg-ease) both;
 			animation-timeline: scroll(root block);
 			animation-range: 64px 96px;
 		}
@@ -278,23 +336,33 @@ dg-scene {
 			animation-duration: auto !important;
 			transition: none !important;
 		}
+		html.js:not(.dg-lite) .dg-brand-logo {
+			animation: dg-brand-logo-compact linear both !important;
+			animation-timeline: scroll(root block) !important;
+			animation-range: 64px 64px !important;
+			animation-duration: auto !important;
+			transition: none !important;
+		}
 	}
 }
 
 html.no-js .dg-header,
-html.no-js .dg-brand {
+html.no-js .dg-brand,
+html.no-js .dg-brand-logo {
 	animation: none !important;
 }
 
 @media (scripting: none) {
 	.dg-header,
-	.dg-brand {
+	.dg-brand,
+	.dg-brand-logo {
 		animation: none !important;
 	}
 }
 
 html .dg-header.is-menu-open,
-html .dg-header.is-menu-open .dg-brand {
+html .dg-header.is-menu-open .dg-brand,
+html .dg-header.is-menu-open .dg-brand-logo {
 	animation: none !important;
 }
 
@@ -808,6 +876,7 @@ html .dg-header.is-menu-open .dg-brand {
 
 html.dg-lite .dg-header,
 html.dg-lite .dg-brand,
+html.dg-lite .dg-brand-logo,
 html.dg-lite .dg-menu,
 html.dg-lite .dg-layer {
 	animation: none !important;
@@ -833,6 +902,7 @@ html.dg-lite .whatsapp-float .pulse {
 @media (prefers-reduced-motion: reduce) {
 	.dg-header,
 	.dg-brand,
+	.dg-brand-logo,
 	.dg-menu,
 	.dg-layer {
 		transition: none !important;
